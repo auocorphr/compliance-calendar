@@ -1,0 +1,44 @@
+# Teams 通知設定
+
+每天台北時間 08:00，GitHub Actions 會檢查 `data/alerts.json`，把還沒通知過的法令異動發成一張卡片到 Teams 頻道。卡片寫明法令、分類、owner、副本、生效日和**調整截止日**（計薪週前一個工作日），並附官方公告連結。同一則異動的階段（例如一讀 → 三讀）改變時會再發一次。`data/alerts.json` 一有新增，也會馬上發送。
+
+## 1. 在 Teams 建立 webhook（建議用電腦版或網頁版 Teams）
+1. 建好收通知的頻道，例如「法令異動通知」。
+2. 在頻道名稱旁點「⋯」→「Workflows」。
+3. 選範本 **Send webhook alerts to a channel**（將 Webhook 警示傳送到頻道）。不要選「from specific people」或「from people in an org」，那兩個需要額外驗證，GitHub 無法使用。
+4. 確認 Team 與頻道，按「儲存」，再按「複製」取得 webhook 網址。
+
+webhook 網址等同鑰匙，請只存在 GitHub secret，不要貼到其他地方。
+
+## 2. 把網址存進 GitHub（手機瀏覽器也可以）
+1. 開 https://github.com/auocorphr/compliance-calendar/settings/secrets/actions
+2. 按 **New repository secret**。
+3. Name 填 `TEAMS_WEBHOOK_URL`，Secret 貼上 webhook 網址，按 **Add secret**。
+
+## 3. 發測試卡片
+1. 開 https://github.com/auocorphr/compliance-calendar/actions/workflows/notify-teams.yml
+2. 按 **Run workflow**，保持「只發一張測試卡片」打勾，再按綠色 **Run workflow**。
+3. 約 30 秒後頻道會出現「測試通知：Teams 連線成功」。
+
+測試成功後，下一次每日檢查（或再手動執行一次並取消打勾）就會發出真正的異動通知。
+
+## 依分類分頻道（選用）
+1. 為每個頻道各建一個 webhook（步驟 1）。
+2. 在 `config/notify.json` 該分類的 `channel` 填一個代號，例如 `payroll`。
+3. 新增 secret `TEAMS_WEBHOOKS`，內容是 JSON：`{"payroll": "https://...", "safety": "https://..."}`。
+
+`channel` 留空的分類發到預設頻道 `TEAMS_WEBHOOK_URL`。
+
+## 標註 owner（選用）
+在 `config/notify.json` 該分類的 `mention` 填 owner 的公司信箱（Teams 登入帳號），卡片會 @ 標註此人，他會收到 Teams 通知。
+
+## 檔案
+| 檔案 | 用途 |
+|---|---|
+| `config/notify.json` | 分類 → owner、副本、標註、頻道；計薪週設定 |
+| `data/alerts.json` | 法令異動清單（爬蟲寫入，也可手動新增） |
+| `data/notified.json` | 已發送紀錄，由 Actions 自動更新 |
+| `tools/notify_teams.py` | 產生並發送卡片；`--dry-run` 只印出卡片 |
+| `.github/workflows/notify-teams.yml` | 每日排程與手動測試 |
+
+截止日目前只扣除週末，未扣國定假日。
