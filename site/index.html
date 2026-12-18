@@ -335,11 +335,101 @@ main div[style*="repeat(5"]{grid-template-columns:repeat(2,minmax(0,1fr))!import
 </div>
 <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; font-size: 13px; line-height: 1.6">
 <div><div style="color: #6B7280; font-size: 12px">需求描述</div>替代役男薪資或加給調整，影響我司研替／產訓第二階段役男</div>
-<div><div style="color: #6B7280; font-size: 12px">監控網站</div>只限政府網站：內政部役政司（dca.moi.gov.tw）、研發替代役系統（rdss.moi.gov.tw）、全國法規資料庫、立法院</div>
+<div><div style="color: #6B7280; font-size: 12px">監控網站</div>只限政府網站：內政部役政司（dca.moi.gov.tw）、研發替代役系統（rdss.moi.gov.tw）、勞動部、全國法規資料庫、立法院、行政院公報</div>
 <div><div style="color: #6B7280; font-size: 12px">關鍵字</div>替代役、加給、薪俸、研發替代役、產業訓儲、第二階段</div>
 <div><div style="color: #6B7280; font-size: 12px">回溯範圍</div>至少 3 年（首次建立時補爬 2024 年起的公告）</div>
 <div><div style="color: #6B7280; font-size: 12px">頻率與 owner</div>每日 08:00．通知人資專員（副本：薪資承辦）</div>
 </div>
+</section>
+<section id="sources" style="background: #fff; border: 1px solid #E3E6EA; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 18px">監控來源（勞工權益相關官方網站）</h2>
+<div style="font-size: 13px; color: #6B7280">只爬取政府網站，不使用新聞。每則公告依法令類別通知對應 owner。</div>
+<ul style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px">
+<li style="background: #F8F9FB; border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px">
+<div style="display: flex; justify-content: space-between; gap: 8px; align-items: baseline"><span style="font-weight: 700; font-size: 14px">勞動部</span><span style="font-size: 12px; color: #047857; white-space: nowrap">每日</span></div>
+<div style="font-size: 13px"><a href="https://www.mol.gov.tw/">www.mol.gov.tw</a></div>
+<div style="font-size: 13px; line-height: 1.6">最新消息、法令規章、函釋、預告</div>
+<div style="font-size: 12px; color: #6B7280">類別：工資與薪酬、工時與假勤、職場平權與申訴</div>
+</li>
+<li style="background: #F8F9FB; border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px">
+<div style="display: flex; justify-content: space-between; gap: 8px; align-items: baseline"><span style="font-weight: 700; font-size: 14px">勞動部勞工保險局</span><span style="font-size: 12px; color: #047857; white-space: nowrap">每日</span></div>
+<div style="font-size: 13px"><a href="https://www.bli.gov.tw/">www.bli.gov.tw</a></div>
+<div style="font-size: 13px; line-height: 1.6">勞保、就保、勞退提繳與投保薪資分級表</div>
+<div style="font-size: 12px; color: #6B7280">類別：社會保險、退休與年金</div>
+</li>
+<li style="background: #F8F9FB; border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px">
+<div style="display: flex; justify-content: space-between; gap: 8px; align-items: baseline"><span style="font-weight: 700; font-size: 14px">勞動部職業安全衛生署</span><span style="font-size: 12px; color: #047857; white-space: nowrap">每週</span></div>
+<div style="font-size: 13px"><a href="https://www.osha.gov.tw/">www.osha.gov.tw</a></div>
+<div style="font-size: 13px; line-height: 1.6">法規異動、公告</div>
+<div style="font-size: 12px; color: #6B7280">類別：職業安全衛生</div>
+</li>
+<li style="background: #F8F9FB; border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px">
+<div style="display: flex; justify-content: space-between; gap: 8px; align-items: baseline"><span style="font-weight: 700; font-size: 14px">勞動部勞動力發展署</span><span style="font-size: 12px; color: #047857; white-space: nowrap">每週</span></div>
+<div style="font-size: 13px"><a href="https://www.wda.gov.tw/">www.wda.gov.tw</a></div>
+<div style="font-size: 13px; line-height: 1.6">外籍勞工、身障與原民進用、就業促進</div>
+<div style="font-size: 12px; color: #6B7280">類別：招募與特定人員進用</div>
+</li>
+<li style="background: #F8F9FB; border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px">
+<div style="display: flex; justify-content: space-between; gap: 8px; align-items: baseline"><span style="font-weight: 700; font-size: 14px">衛福部中央健康保險署</span><span style="font-size: 12px; color: #047857; white-space: nowrap">每日</span></div>
+<div style="font-size: 13px"><a href="https://www.nhi.gov.tw/">www.nhi.gov.tw</a></div>
+<div style="font-size: 13px; line-height: 1.6">健保費率、投保金額分級表、補充保費</div>
+<div style="font-size: 12px; color: #6B7280">類別：社會保險</div>
+</li>
+<li style="background: #F8F9FB; border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px">
+<div style="display: flex; justify-content: space-between; gap: 8px; align-items: baseline"><span style="font-weight: 700; font-size: 14px">衛福部國民健康署</span><span style="font-size: 12px; color: #047857; white-space: nowrap">每週</span></div>
+<div style="font-size: 13px"><a href="https://www.hpa.gov.tw/">www.hpa.gov.tw</a></div>
+<div style="font-size: 13px; line-height: 1.6">職場健康促進、菸害防制等雇主義務</div>
+<div style="font-size: 12px; color: #6B7280">類別：職業安全衛生、福利與獎酬</div>
+</li>
+<li style="background: #F8F9FB; border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px">
+<div style="display: flex; justify-content: space-between; gap: 8px; align-items: baseline"><span style="font-weight: 700; font-size: 14px">衛生福利部</span><span style="font-size: 12px; color: #047857; white-space: nowrap">每週</span></div>
+<div style="font-size: 13px"><a href="https://www.mohw.gov.tw/">www.mohw.gov.tw</a></div>
+<div style="font-size: 13px; line-height: 1.6">法規預告、育兒與長照相關措施</div>
+<div style="font-size: 12px; color: #6B7280">類別：福利與獎酬</div>
+</li>
+<li style="background: #F8F9FB; border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px">
+<div style="display: flex; justify-content: space-between; gap: 8px; align-items: baseline"><span style="font-weight: 700; font-size: 14px">全國法規資料庫</span><span style="font-size: 12px; color: #047857; white-space: nowrap">每日</span></div>
+<div style="font-size: 13px"><a href="https://law.moj.gov.tw/">law.moj.gov.tw</a></div>
+<div style="font-size: 13px; line-height: 1.6">條文版本、最新異動法規（回溯 3 年）</div>
+<div style="font-size: 12px; color: #6B7280">類別：全部類別</div>
+</li>
+<li style="background: #F8F9FB; border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px">
+<div style="display: flex; justify-content: space-between; gap: 8px; align-items: baseline"><span style="font-weight: 700; font-size: 14px">立法院</span><span style="font-size: 12px; color: #047857; white-space: nowrap">每日</span></div>
+<div style="font-size: 13px"><a href="https://www.ly.gov.tw/">www.ly.gov.tw</a></div>
+<div style="font-size: 13px; line-height: 1.6">法律案進度：提案、一讀、委員會、二讀、三讀</div>
+<div style="font-size: 12px; color: #6B7280">類別：全部類別</div>
+</li>
+<li style="background: #F8F9FB; border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px">
+<div style="display: flex; justify-content: space-between; gap: 8px; align-items: baseline"><span style="font-weight: 700; font-size: 14px">行政院公報資訊網</span><span style="font-size: 12px; color: #047857; white-space: nowrap">每日</span></div>
+<div style="font-size: 13px"><a href="https://gazette.nat.gov.tw/">gazette.nat.gov.tw</a></div>
+<div style="font-size: 13px; line-height: 1.6">法規命令發布、草案預告</div>
+<div style="font-size: 12px; color: #6B7280">類別：全部類別</div>
+</li>
+<li style="background: #F8F9FB; border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px">
+<div style="display: flex; justify-content: space-between; gap: 8px; align-items: baseline"><span style="font-weight: 700; font-size: 14px">總統府公報</span><span style="font-size: 12px; color: #047857; white-space: nowrap">每日</span></div>
+<div style="font-size: 13px"><a href="https://www.president.gov.tw/">www.president.gov.tw</a></div>
+<div style="font-size: 13px; line-height: 1.6">法律公布日（計算施行日）</div>
+<div style="font-size: 12px; color: #6B7280">類別：全部類別</div>
+</li>
+<li style="background: #F8F9FB; border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px">
+<div style="display: flex; justify-content: space-between; gap: 8px; align-items: baseline"><span style="font-weight: 700; font-size: 14px">公共政策網路參與平臺</span><span style="font-size: 12px; color: #047857; white-space: nowrap">每週</span></div>
+<div style="font-size: 13px"><a href="https://join.gov.tw/">join.gov.tw</a></div>
+<div style="font-size: 13px; line-height: 1.6">眾開講法規預告與評論期限</div>
+<div style="font-size: 12px; color: #6B7280">類別：全部類別</div>
+</li>
+<li style="background: #F8F9FB; border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px">
+<div style="display: flex; justify-content: space-between; gap: 8px; align-items: baseline"><span style="font-weight: 700; font-size: 14px">財政部</span><span style="font-size: 12px; color: #047857; white-space: nowrap">每週</span></div>
+<div style="font-size: 13px"><a href="https://www.mof.gov.tw/">www.mof.gov.tw</a></div>
+<div style="font-size: 13px; line-height: 1.6">薪資扣繳、免稅額與扣除額</div>
+<div style="font-size: 12px; color: #6B7280">類別：稅務與扣繳</div>
+</li>
+<li style="background: #F8F9FB; border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px">
+<div style="display: flex; justify-content: space-between; gap: 8px; align-items: baseline"><span style="font-weight: 700; font-size: 14px">內政部役政司</span><span style="font-size: 12px; color: #047857; white-space: nowrap">每日</span></div>
+<div style="font-size: 13px"><a href="https://dca.moi.gov.tw/">dca.moi.gov.tw</a></div>
+<div style="font-size: 13px; line-height: 1.6">替代役薪俸基準表、研發替代役公告</div>
+<div style="font-size: 12px; color: #6B7280">類別：兵役與替代役</div>
+</li>
+</ul>
 </section>
 </sc-if>
 </main>
