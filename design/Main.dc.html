@@ -48,7 +48,7 @@ main div[style*="repeat(5"]{grid-template-columns:repeat(2,minmax(0,1fr))!import
 </div>
 <div style="flex: 1 1 240px; max-width: 420px; background: #1E293B; border-radius: 8px; padding: 8px 12px; font-size: 13px; color: #94A3B8">搜尋法令、提醒或員工…</div>
 <div style="margin-left: auto; display: flex; align-items: center; gap: 14px; font-size: 13px; color: #CBD5E1">
-<span>監控中 3 項需求</span>
+<span>監控 14 個官方網站</span>
 <button type="button" onClick="{{goAlert}}" style="background: #E11D48; color: #fff; border: 0; border-radius: 999px; padding: 4px 12px; min-height: 32px; font-weight: 500; font-family: inherit; font-size: 13px; cursor: pointer">{{unread}} 則新提醒</button>
 </div>
 </header>
@@ -79,7 +79,7 @@ main div[style*="repeat(5"]{grid-template-columns:repeat(2,minmax(0,1fr))!import
 <section id="cal" style="background: #fff; border: 1px solid #E3E6EA; border-radius: 12px; padding: 18px">
 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px">
 <h1 style="margin: 0; font-size: 22px">2026 年 12 月</h1>
-<span style="display: flex; gap: 10px; align-items: center"><span style="font-size: 12px; color: #6B7280">今天 12/17</span><button type="button" onClick="{{toggleSub}}" style="min-height: 36px; padding: 0 12px; border-radius: 8px; border: 1px solid #CBD5E1; background: #fff; font-family: inherit; font-size: 13px; cursor: pointer">訂閱行事曆</button></span>
+<span style="display: flex; gap: 10px; align-items: center"><span style="font-size: 12px; color: #6B7280">{{todayLabel}}</span><button type="button" onClick="{{toggleSub}}" style="min-height: 36px; padding: 0 12px; border-radius: 8px; border: 1px solid #CBD5E1; background: #fff; font-family: inherit; font-size: 13px; cursor: pointer">訂閱行事曆</button></span>
 </div>
 <sc-if value="{{showSub}}" hint-placeholder-val="{{ false }}">
 <div style="background: #F8F9FB; border: 1px solid #E3E6EA; border-radius: 10px; padding: 14px; margin-bottom: 14px; display: flex; flex-direction: column; gap: 10px; font-size: 13px">
@@ -109,12 +109,11 @@ main div[style*="repeat(5"]{grid-template-columns:repeat(2,minmax(0,1fr))!import
 </div>
 <h3 style="margin: 18px 0 8px; font-size: 14px">本月與即將到來</h3>
 <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; font-size: 13px">
-<li style="display: flex; gap: 10px"><span style="width: 46px; color: #6B7280">12/10</span><span>內政部役政司公告修正替代役役男薪俸基準表（7/1 生效）</span></li>
-<li style="display: flex; gap: 10px"><span style="width: 46px; color: #6B7280">12/17</span><span style="color: #9A3412; font-weight: 500">系統比對：貴公司 3 名第二階段役男可能受影響 <button type="button" onClick="{{goAlert}}" style="margin-left: 6px; min-height: 32px; padding: 0 10px; border-radius: 6px; border: 1px solid #FDBA74; background: #FFF7ED; color: #9A3412; font-family: inherit; font-size: 12px; cursor: pointer">查看提醒</button></span></li>
-<li style="display: flex; gap: 10px"><span style="width: 46px; color: #6B7280">12/24</span><span style="color: #B91C1C; font-weight: 500">調整截止：計薪週開始前完成補差額重算</span></li>
-<li style="display: flex; gap: 10px"><span style="width: 46px; color: #6B7280">12/27</span><span>12 月計薪週開始（至 12/31）</span></li>
-<li style="display: flex; gap: 10px"><span style="width: 46px; color: #6B7280">01/05</span><span>公司付薪日：發放調整後的 12 月補差額</span></li>
+<sc-for list="{{upcoming}}" as="u" hint-placeholder-count="10">
+<li style="display: flex; gap: 10px"><span style="flex: none; width: 46px; color: #6B7280">{{u.d}}</span><span style="{{u.style}}">{{u.t}}</span></li>
+</sc-for>
 </ul>
+<div style="margin-top: 10px"><button type="button" onClick="{{goAlert}}" style="min-height: 36px; padding: 0 12px; border-radius: 8px; border: 1px solid #FDBA74; background: #FFF7ED; color: #9A3412; font-family: inherit; font-size: 13px; cursor: pointer">查看法令異動提醒 →</button></div>
 </section>
 </sc-if>
 <sc-if value="{{isAlert}}" hint-placeholder-val="{{ true }}">
@@ -158,24 +157,21 @@ main div[style*="repeat(5"]{grid-template-columns:repeat(2,minmax(0,1fr))!import
 <div style="background: #FEF3C7; border-radius: 8px; padding: 10px 14px; font-size: 13px; color: #78350F; line-height: 1.6"><strong>待確認：</strong>新版基準表只列出一般替代役與研發替代役，沒有列出產業訓儲替代役。產訓役男是否比照，請向內政部研發及產業訓儲替代役專案辦公室確認。</div>
 
 <div id="people" style="overflow-x: auto">
-<div class="tw"><table class="t" style="width: 100%; min-width: 720px">
+<div class="tw"><table class="t" style="width: 100%; min-width: 640px">
 <thead><tr>
-<th scope="col" style="width: 22%">役男</th>
-<th scope="col" style="width: 13%; text-align: right">約定月薪</th>
-<th scope="col" style="width: 18%; text-align: right">基金薪俸（前→後）</th>
-<th scope="col" style="width: 17%; text-align: right">企業補差額每月</th>
-<th scope="col" style="width: 13%; text-align: right">追溯月份</th>
-<th scope="col" style="width: 17%; text-align: right">可能溢發</th>
+<th scope="col" style="width: 26%">類別</th>
+<th scope="col" style="width: 20%; text-align: right">基金薪俸（前→後）</th>
+<th scope="col" style="width: 18%; text-align: right">企業補差額每月</th>
+<th scope="col" style="width: 16%; text-align: right">追溯月份</th>
+<th scope="col" style="width: 20%; text-align: right">每人最多可能溢發</th>
 </tr></thead>
 <tbody>
-<tr><th scope="row" style="font-weight: 500">役男 A<div style="font-weight: 400; color: #6B7280; font-size: 12px">研發替代役．第二階段．碩士</div></th><td style="text-align: right">50,000</td><td style="text-align: right">12,690 → 14,690</td><td style="text-align: right">−2,000</td><td style="text-align: right">7–12 月</td><td style="text-align: right; color: #B45309; font-weight: 700">12,000</td></tr>
-<tr><th scope="row" style="font-weight: 500">役男 B<div style="font-weight: 400; color: #6B7280; font-size: 12px">研發替代役．第二階段．博士</div></th><td style="text-align: right">60,000</td><td style="text-align: right">18,490 → 20,490</td><td style="text-align: right">−2,000</td><td style="text-align: right">7–12 月</td><td style="text-align: right; color: #B45309; font-weight: 700">12,000</td></tr>
-<tr><th scope="row" style="font-weight: 500">役男 C<div style="font-weight: 400; color: #6B7280; font-size: 12px">產業訓儲替代役．第二階段．碩士（待確認）</div></th><td style="text-align: right">45,000</td><td style="text-align: right">12,690 → 14,690</td><td style="text-align: right">−2,000</td><td style="text-align: right">9–12 月</td><td style="text-align: right; color: #B45309; font-weight: 700">8,000</td></tr>
+<tr><th scope="row" style="font-weight: 500">研發替代役第二階段．碩士</th><td style="text-align: right">12,690 → 14,690</td><td style="text-align: right">−2,000</td><td style="text-align: right">7–12 月</td><td style="text-align: right; color: #B45309; font-weight: 700">12,000</td></tr>
+<tr><th scope="row" style="font-weight: 500">研發替代役第二階段．博士</th><td style="text-align: right">18,490 → 20,490</td><td style="text-align: right">−2,000</td><td style="text-align: right">7–12 月</td><td style="text-align: right; color: #B45309; font-weight: 700">12,000</td></tr>
 </tbody>
-<tfoot><tr><th scope="row">合計</th><td><br></td><td><br></td><td><br></td><td><br></td><td style="text-align: right; color: #B45309; font-weight: 700">32,000</td></tr></tfoot>
 </table></div>
 </div>
-<p style="margin: 0; font-size: 12px; color: #6B7280">薪俸金額取自內政部公告的基準表；役男與約定月薪為模擬資料。</p>
+<p style="margin: 0; font-size: 12px; color: #6B7280">薪俸金額取自內政部公告的基準表。每人實際溢發金額依到職（進入第二階段）月份計算：7 月前已在第二階段者最多 6 個月共 12,000 元。</p>
 
 <div style="display: flex; flex-wrap: wrap; gap: 20px">
 <div style="flex: 1 1 280px">
@@ -221,9 +217,9 @@ main div[style*="repeat(5"]{grid-template-columns:repeat(2,minmax(0,1fr))!import
 <sc-if value="{{notAss}}" hint-placeholder-val="{{ false }}">
 <section aria-label="提醒詳情" style="background: #fff; border: 1px solid #E3E6EA; border-radius: 12px; padding: 22px; display: flex; flex-direction: column; gap: 14px">
 <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px; color: #6B7280">
-<span>關聯法案</span>
-<button type="button" onClick="{{cur.goBill}}" style="min-height: 32px; padding: 0 10px; border-radius: 6px; border: 1px solid #BFDBFE; background: #EFF6FF; color: #1D4ED8; font-family: inherit; font-size: 13px; font-weight: 500; cursor: pointer">{{cur.bill}} →</button>
-<span aria-hidden="true">›</span><span>行政命令</span>
+<sc-if value="{{cur.hasBill}}" hint-placeholder-val="{{ true }}"><span>關聯法案</span>
+<button type="button" onClick="{{cur.goBill}}" style="min-height: 32px; padding: 0 10px; border-radius: 6px; border: 1px solid #BFDBFE; background: #EFF6FF; color: #1D4ED8; font-family: inherit; font-size: 13px; font-weight: 500; cursor: pointer">{{cur.billTitle}} →</button>
+<span aria-hidden="true">›</span></sc-if><span>{{cur.kindLabel}}</span>
 <span aria-hidden="true">›</span><span style="color: #1D4ED8; font-weight: 700">{{cur.stage}}</span>
 </div>
 <div style="display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 12px; align-items: center">
@@ -231,14 +227,19 @@ main div[style*="repeat(5"]{grid-template-columns:repeat(2,minmax(0,1fr))!import
 <span style="display: flex; gap: 6px; align-items: center"><span style="color: #6B7280">分類</span><span style="border: 1px solid #A5B4FC; color: #3730A3; padding: 2px 10px; border-radius: 999px">{{cur.cat}}</span></span>
 <span style="display: flex; gap: 6px; align-items: center"><span style="color: #6B7280">影響範圍</span><span style="border: 1px solid #CBD5E1; color: #334155; padding: 2px 10px; border-radius: 999px">{{cur.scope}}</span></span>
 <span style="display: flex; gap: 6px; align-items: center"><span style="color: #6B7280">owner</span><span style="color: #111827; font-weight: 500">{{cur.owner}}</span></span>
+<span style="display: flex; gap: 6px; align-items: center"><span style="color: #6B7280">期限</span><span style="color: #9A3412; font-weight: 500">{{cur.due}}</span></span>
 </div>
 <h1 style="margin: 0; font-size: 24px; line-height: 1.35">{{cur.title}}</h1>
 <p style="margin: 0; font-size: 14px; line-height: 1.7; color: #374151">{{cur.summary}}</p>
-<div style="background: #F8F9FB; border-radius: 8px; padding: 10px 14px; font-size: 13px; color: #4B5563">示意資料：此則用來模擬多則提醒同時存在的畫面，正式版會帶入實際公告內容與受影響員工名單。</div>
+
 <h3 style="margin: 0; font-size: 15px">處理清單</h3>
 <ul style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; font-size: 14px">
 <sc-for list="{{cur.todo}}" as="t" hint-placeholder-count="3"><li>{{t.text}}</li></sc-for>
 </ul>
+<div style="border-top: 1px solid #E3E6EA; padding-top: 12px; font-size: 13px; display: flex; flex-wrap: wrap; gap: 6px 16px">
+<span style="color: #6B7280">資料來源（政府網站）</span>
+<sc-for list="{{cur.sources}}" as="src" hint-placeholder-count="2"><a href="{{src.url}}">{{src.label}}</a></sc-for>
+</div>
 <div><button type="button" style="min-height: 44px; padding: 0 18px; border-radius: 8px; border: 0; background: #EA580C; color: #fff; font-size: 14px; font-weight: 700; font-family: inherit; cursor: pointer">建立調整任務</button></div>
 </section>
 </sc-if>
@@ -249,7 +250,7 @@ main div[style*="repeat(5"]{grid-template-columns:repeat(2,minmax(0,1fr))!import
 <section id="bills" style="background: #fff; border: 1px solid #E3E6EA; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 14px">
 <div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; align-items: center">
 <h1 style="margin: 0; font-size: 22px">法案立法追蹤</h1>
-<span style="font-size: 12px; color: #6B7280">示意資料．來源：立法院議事系統、行政院公報、全國法規資料庫</span>
+<span style="font-size: 12px; color: #6B7280">資料整理自立法院、總統府公報、行政院公報、全國法規資料庫與各主管機關，更新至 2026/12/18</span>
 </div>
 <div style="display: flex; flex-wrap: wrap; gap: 8px" role="group" aria-label="法規分類篩選">
 <sc-for list="{{cats}}" as="c" hint-placeholder-count="11">
@@ -289,11 +290,12 @@ main div[style*="repeat(5"]{grid-template-columns:repeat(2,minmax(0,1fr))!import
 </div>
 <sc-if value="{{sel.hasAlert}}" hint-placeholder-val="{{ false }}">
 <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; background: #FFF7ED; border-radius: 8px; padding: 10px 14px; font-size: 13px; color: #9A3412">
-<span>已正式發布或施行，系統已自動產生「法令異動提醒」並計算受影響人員。</span>
+<span>這則有對應的「法令異動提醒」，列出需要調整的項目與期限。</span>
 <button type="button" onClick="{{sel.goAlert}}" style="min-height: 36px; padding: 0 14px; border-radius: 8px; border: 0; background: #EA580C; color: #fff; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer">前往提醒 →</button>
 </div>
 </sc-if>
-<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; font-size: 13px; line-height: 1.6">
+<div style="font-size: 13px; line-height: 1.6; color: #374151">{{sel.note}}<br><span style="color: #6B7280">來源：</span><a href="{{sel.src.url}}">{{sel.src.label}}</a></div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; font-size: 13px; line-height: 1.6">
 <sc-for list="{{selActions}}" as="x" hint-placeholder-count="3">
 <div style="background: #F8F9FB; border-radius: 8px; padding: 10px 12px"><div style="color: #6B7280; font-size: 12px">{{x.when}}</div>{{x.what}}</div>
 </sc-for>
@@ -313,16 +315,16 @@ main div[style*="repeat(5"]{grid-template-columns:repeat(2,minmax(0,1fr))!import
 <th scope="col" style="width: 32%">通知方式與時點</th>
 </tr></thead>
 <tbody>
-<tr><th scope="row" style="font-weight: 500">工資與薪酬</th><td>人資主管</td><td>財務長</td><td>Email＋行事曆．每個立法階段變動時</td></tr>
-<tr><th scope="row" style="font-weight: 500">工時與假勤</th><td>人資專員</td><td>各部門主管</td><td>Email＋行事曆．三讀與施行前 30 天</td></tr>
+<tr><th scope="row" style="font-weight: 500">工資與薪酬</th><td>人資主管</td><td>財務長</td><td>Teams＋行事曆．每個立法階段變動時</td></tr>
+<tr><th scope="row" style="font-weight: 500">工時與假勤</th><td>人資專員</td><td>各部門主管</td><td>Teams＋行事曆．三讀與施行前 30 天</td></tr>
 <tr><th scope="row" style="font-weight: 500">社會保險</th><td>薪資承辦</td><td>人資主管</td><td>行事曆．公告當天與生效前 7 天</td></tr>
 <tr><th scope="row" style="font-weight: 500">退休與年金</th><td>薪資承辦</td><td>財務長</td><td>行事曆．公告當天與生效前 7 天</td></tr>
-<tr><th scope="row" style="font-weight: 500">稅務與扣繳</th><td>財務承辦</td><td>薪資承辦</td><td>Email＋行事曆．公告當天</td></tr>
-<tr><th scope="row" style="font-weight: 500">福利與獎酬</th><td>人資主管</td><td>福委會</td><td>Email．三讀與公布時</td></tr>
-<tr><th scope="row" style="font-weight: 500">職業安全衛生</th><td>職安主管</td><td>廠務主管</td><td>Email＋行事曆．公告當天</td></tr>
-<tr><th scope="row" style="font-weight: 500">招募與特定人員進用</th><td>招募負責人</td><td>人資主管</td><td>Email．公布時</td></tr>
-<tr><th scope="row" style="font-weight: 500">兵役與替代役</th><td>人資專員</td><td>薪資承辦</td><td>Email＋行事曆．公告當天</td></tr>
-<tr><th scope="row" style="font-weight: 500">職場平權與申訴</th><td>人資主管</td><td>法務</td><td>Email．三讀與施行前 30 天</td></tr>
+<tr><th scope="row" style="font-weight: 500">稅務與扣繳</th><td>財務承辦</td><td>薪資承辦</td><td>Teams＋行事曆．公告當天</td></tr>
+<tr><th scope="row" style="font-weight: 500">福利與獎酬</th><td>人資主管</td><td>福委會</td><td>Teams．三讀與公布時</td></tr>
+<tr><th scope="row" style="font-weight: 500">職業安全衛生</th><td>職安主管</td><td>廠務主管</td><td>Teams＋行事曆．公告當天</td></tr>
+<tr><th scope="row" style="font-weight: 500">招募與特定人員進用</th><td>招募負責人</td><td>人資主管</td><td>Teams．公布時</td></tr>
+<tr><th scope="row" style="font-weight: 500">兵役與替代役</th><td>人資專員</td><td>薪資承辦</td><td>Teams＋行事曆．公告當天</td></tr>
+<tr><th scope="row" style="font-weight: 500">職場平權與申訴</th><td>人資主管</td><td>法務</td><td>Teams．三讀與施行前 30 天</td></tr>
 </tbody>
 </table></div>
 <div><button type="button" style="min-height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid #CBD5E1; background: #fff; font-size: 14px; font-family: inherit; cursor: pointer">新增規則</button></div>
@@ -332,7 +334,7 @@ main div[style*="repeat(5"]{grid-template-columns:repeat(2,minmax(0,1fr))!import
 <section id="watch" style="background: #fff; border: 1px solid #E3E6EA; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 12px">
 <div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; align-items: center">
 <h1 style="margin: 0; font-size: 22px">監控需求：替代役薪資</h1>
-<span style="font-size: 12px; color: #047857; background: #ECFDF5; padding: 3px 10px; border-radius: 999px">上次爬取 今天 08:00．找到 1 則新公告</span>
+<span style="font-size: 12px; color: #047857; background: #ECFDF5; padding: 3px 10px; border-radius: 999px">資料更新 2026/12/18．整理自官方網站</span>
 </div>
 <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; font-size: 13px; line-height: 1.6">
 <div><div style="color: #6B7280; font-size: 12px">需求描述</div>替代役男薪資或加給調整，影響我司研替／產訓第二階段役男</div>
@@ -441,15 +443,40 @@ main div[style*="repeat(5"]{grid-template-columns:repeat(2,minmax(0,1fr))!import
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { done: [false, false, false, false], created: false, tab: 'alert', sub: false, cat: '全部', bill: null, alert: 'ass', seen: { ass: false, li: false, pension: false } };
+    this.state = { done: [false, false, false, false], created: false, tab: 'alert', sub: false, cat: '全部', bill: null, alert: 'ass', seen: { ass: true } };
   }
   renderVals() {
-    const marks = { 10: '#1D4ED8', 17: '#EA580C', 24: '#B91C1C', 27: '#047857', 28: '#047857', 29: '#047857', 30: '#047857', 31: '#047857' };
-    const evl = { 10: '役政司公告', 17: '偵測到影響', 24: '調整截止', 27: '計薪週', 28: '計薪週', 29: '計薪週', 30: '計薪週', 31: '計薪週' };
+    // 資料整理自政府官方網站，最後更新 2026/12/18。來源見各則 sources / src。
+    const OWNER = { '工資與薪酬': '人資主管', '工時與假勤': '人資專員', '社會保險': '薪資承辦', '退休與年金': '薪資承辦', '稅務與扣繳': '財務承辦', '福利與獎酬': '人資主管', '職業安全衛生': '職安主管', '招募與特定人員進用': '招募負責人', '兵役與替代役': '人資專員', '職場平權與申訴': '人資主管' };
+    const SRC = {
+      dca: { label: '內政部役政司 115/12/10', url: 'https://dca.moi.gov.tw/chaspx/News_Detail.aspx?web=49&id=15536' },
+      wage: { label: '勞動部 115/9/24 最低工資審議會', url: 'https://www.mol.gov.tw/1607/1632/1633/99195/' },
+      wageEy: { label: '勞動部轉行政院新聞 115/10/16', url: 'https://www.mol.gov.tw/1607/1632/2665/99661/post' },
+      liTable: { label: '勞保投保薪資分級表（115/11/17 令）', url: 'https://www.bli.gov.tw/Files/26684' },
+      oiTable: { label: '職災保險投保薪資分級表（115/11/17 令）', url: 'https://www.bli.gov.tw/Files/26685' },
+      liAuto: { label: '勞動部 115/11/27 逕調作業說明', url: 'https://www.mol.gov.tw/1607/1632/1633/101409/post' },
+      nhi: { label: '衛福部預告 115/12/1（行政院公報）', url: 'https://gazette.nat.gov.tw/EG_FileManager/eguploadpub/eg032222/ch08/type3/gov70/num34/Eg.pdf' },
+      gePresident: { label: '全國法規資料庫：性平法修正公布 115/12/2', url: 'https://law.moj.gov.tw/News/NewsDetail.aspx?msgid=200813' },
+      geQa: { label: '勞動部 性平法新制 Q&A', url: 'https://www.mol.gov.tw/1607/28162/28166/90735/100097/post' },
+      geEy: { label: '行政院 115/11/19：116 年元旦上路', url: 'https://www.ey.gov.tw/Page/9277F759E41CCD91/719d0cf2-564f-4894-a0fd-31e12081cbe7' },
+      subDraft: { label: '勞動部 115/12/3 預告子法', url: 'https://www.mol.gov.tw/1607/1632/1633/102456/post' },
+      esiPresident: { label: '總統府公報：就保法修正公布 115/12/2', url: 'https://www.president.gov.tw/Page/294/50467' },
+      envmon: { label: '職安署 115/6/12', url: 'https://www.osha.gov.tw/48110/48417/48419/204647/post' },
+      osh: { label: '職安署 115/7/1 新制上路', url: 'https://www.osha.gov.tw/48110/48417/48419/207590/post' },
+      oshGuide: { label: '職安署 115/7/14 不法侵害預防指引', url: 'https://www.osha.gov.tw/48110/48417/48419/210092/post' },
+      lpa: { label: '勞動部 115/7/15', url: 'https://www.mol.gov.tw/1607/1632/1633/95515/post' },
+      tax: { label: '財政部 115/12/1', url: 'https://www.mof.gov.tw/singlehtml/384fb3077bb349ea973e7fc6f13b6974?cntId=96d53b8c8d8b4d16954e5d2ffb460107' }
+    };
+
+    // 行事曆：2026 年 12 月
+    const now = new Date(Date.now() + 8 * 3600 * 1000);
+    const todayN = now.getUTCFullYear() === 2026 && now.getUTCMonth() === 11 ? now.getUTCDate() : 0;
+    const marks = { 1: '#1D4ED8', 2: '#1D4ED8', 3: '#1D4ED8', 10: '#1D4ED8', 24: '#B91C1C', 25: '#1D4ED8', 27: '#047857', 28: '#047857', 29: '#047857', 30: '#047857', 31: '#047857' };
+    const evl = { 1: '健保預告', 2: '性平法公布', 3: '子法預告', 10: '役政司公告', 24: '調整截止', 25: '勞保局通函', 27: '計薪週', 28: '計薪週', 29: '計薪週', 30: '計薪週', 31: '計薪週' };
     const days = [];
     for (let i = 0; i < 2; i++) days.push({ n: '', label: '', dot: false, style: 'min-height: 84px', dotStyle: '' });
     for (let n = 1; n <= 31; n++) {
-      const today = n === 17;
+      const today = n === todayN;
       days.push({
         n: n, label: evl[n] || '',
         dot: !!marks[n],
@@ -457,25 +484,89 @@ class Component extends DCLogic {
         style: 'min-height: 84px; border-radius: 8px; text-align: center; padding-top: 6px; box-sizing: border-box; font-size: 13px; ' + (today ? 'background: #EA580C; color: #fff; font-weight: 700' : 'background: #F8F9FB; color: #111827')
       });
     }
-    const labels = ['向役政署確認第二階段是否適用', '重算 12 月企業補差額', '處理 7–11 月已溢發金額（扣回或抵銷，需與役男書面同意）', '更新服務契約薪資附件'];
+    const todayLabel = todayN ? '今天 12/' + todayN : '資料更新 2026/12/18';
+    const upcoming = [
+      ['12/01', '衛福部預告修正健保投保金額分級表；財政部公告 116 年度綜所稅免稅額與扣除額不調整', 'n'],
+      ['12/02', '總統公布性別平等工作法、就業保險法修正', 'n'],
+      ['12/03', '勞動部預告性平法與就保法相關子法（含就保投保薪資分級表，上限 50,600 元）', 'n'],
+      ['12/10', '內政部役政司公告修正替代役役男薪俸基準表（追溯 7/1 生效）', 'n'],
+      ['12/24', '調整截止：12 月計薪週開始前完成替代役補差額重算', 'r'],
+      ['12/25', '勞保局逕調通函隨 11 月繳款單寄發（此日前寄出）', 'n'],
+      ['12/27', '12 月計薪週開始（至 12/31）', 'n'],
+      ['01/01', '施行：最低工資 30,900 元／時薪 205 元、勞保職保勞退分級表、性平法與就保法新制', 'o'],
+      ['01/05', '公司付薪日：發放調整後的 12 月補差額', 'n'],
+      ['01/22', '調整截止：1 月計薪週前完成最低工資與保費扣繳更新', 'r']
+    ].map(([d, t, k]) => ({ d, t, style: k === 'r' ? 'color: #B91C1C; font-weight: 500' : k === 'o' ? 'color: #9A3412; font-weight: 500' : '' }));
+
+    const labels = ['向研發及產業訓儲替代役專案辦公室確認產訓第二階段是否比照', '重算 12 月企業補差額', '處理 7–11 月已溢發金額（扣回或抵銷，需與役男書面同意）', '更新服務契約薪資附件'];
     const tasks = labels.map((label, i) => ({
       label, done: this.state.done[i],
       textStyle: this.state.done[i] ? 'color: #9CA3AF; text-decoration: line-through' : 'color: #111827',
       toggle: () => { const d = this.state.done.slice(); d[i] = !d[i]; this.setState({ done: d }); }
     }));
-    const st = [['行政院會通過', '11/05'], ['一讀', '11/21'], ['委員會審查', '進行中'], ['二讀', '—'], ['三讀', '—'], ['總統公布', '—'], ['施行', '—']];
-    const stages = st.map(([name, date], i) => ({
-      name, date,
-      bar: 'height: 6px; border-radius: 3px; background: ' + (i < 2 ? '#1D4ED8' : i === 2 ? '#EA580C' : '#E3E6EA'),
-      text: i === 2 ? 'font-weight: 700; color: #9A3412' : (i < 2 ? 'color: #111827' : 'color: #6B7280')
-    }));
+
+    // 法令異動提醒（依優先度與生效日排序）
+    const alertDefs = [
+      { id: 'ass', prio: '高', title: '研發替代役第二階段薪俸每月調增 2,000 元', cat: '兵役與替代役', kind: 'rule', stage: '已施行（追溯 7/1）', due: '調整截止 12/24', bill: 'ass', scope: '替代役第二階段', summary: '', todo: [], sources: [SRC.dca] },
+      { id: 'minwage', prio: '高', title: '最低工資 116/1/1 起調為月薪 30,900 元、時薪 205 元', cat: '工資與薪酬', kind: 'wage', stage: '行政院已核定．116/1/1 施行', due: '調整截止 1/22', bill: 'minwage', scope: '月薪或時薪低於新標準者',
+        summary: '最低工資審議會 115/9/24 決議，每月最低工資由 29,500 元調為 30,900 元（+1,400 元，調幅 4.75%），每小時由 196 元調為 205 元，自 116 年 1 月 1 日起適用，約 261 萬名勞工受惠。月薪或時薪低於新標準的員工（含部分工時、工讀生），1 月薪資起須調整。勞保、職保、勞退與健保分級表的第 1 級也隨之調整（見下一則）。',
+        todo: ['盤點月薪低於 30,900 元或時薪低於 205 元的員工（含部分工時、工讀生）', '更新 1 月起的薪資與時薪設定', '檢視公司內部與最低工資連動的薪資規定'], sources: [SRC.wage, SRC.wageEy] },
+      { id: 'gender', prio: '高', title: '性平法新制 116/1/1 上路：產假 14 週、陪產檢及陪產假 14 日、育兒假 60 日', cat: '工時與假勤', kind: 'law', stage: '總統已公布．預定 116/1/1 施行', due: '1/1 施行前更新請假規則', bill: 'gender', scope: '全體員工',
+        summary: '立法院 115/11/13 三讀、總統 12/2 公布。產假由 8 週延長為 14 週，前 8 週仍強制休假，第 9 至 14 週可申請提前銷假；陪產檢及陪產假由 7 日增為 14 日，第 6 至 14 日雇主照給工資後可申請補助；育兒留職停薪適用子女年齡由未滿 3 歲提高為未滿 9 歲，以日申請的育兒假由 30 日增為 60 日。產假工資依勞基法第 50 條給付。施行日依法由行政院定之，行政院已宣布 116 年元旦上路；施行細則與育兒留停辦法 12/3 預告中。',
+        todo: ['修訂工作規則與請假辦法（產假、陪產檢及陪產假、育兒假）', '更新差勤系統的假別、天數與給薪設定', '建立陪產假第 6–14 日工資補助的申請流程', '通知員工新制內容'], sources: [SRC.gePresident, SRC.geQa, SRC.geEy, SRC.subDraft] },
+      { id: 'li', prio: '中', title: '勞保、職保、勞退分級表 116/1/1 起第 1 級調為 30,900 元', cat: '社會保險', kind: 'rule', stage: '已發布．116/1/1 施行', due: '調整截止 1/22', bill: 'li', scope: '投保薪資 30,300 元以下者',
+        summary: '勞動部 115/11/17 修正發布勞保與職災保險投保薪資分級表：第 1 級由 29,500 元改為 30,900 元，刪除原第 2 級 30,300 元，其餘不變。勞退月提繳工資分級表第 26 級上限也改為 30,900 元。勞保局會主動逕調，投保單位不必另行申報；通函於 12/25 前隨 11 月繳款單寄發，逕調名單於 116/2/25 前隨 1 月計費清單寄出。',
+        todo: ['確認投保薪資 29,500、30,300 元的員工已調為 30,900 元', '更新 1 月勞保、職保自付額與勞退提繳', '收到逕調名單後核對，不符者於繳款期限內向勞保局反映'], sources: [SRC.liAuto, SRC.liTable, SRC.oiTable] },
+      { id: 'esi', prio: '中', title: '就保新制：投保薪資上限提高至 50,600 元，育兒留停津貼改為 6+3 個月', cat: '社會保險', kind: 'law', stage: '法律已公布．子法預告中', due: '調整截止 1/22', bill: 'esi', scope: '月薪 45,800 元以上員工',
+        summary: '就業保險法修正 115/12/2 公布。勞動部 12/3 預告新訂「就業保險投保薪資分級表」，上限 50,600 元，高於現行勞保上限 45,800 元，月薪較高員工的就保保費（雇主與員工）都會增加。育兒留職停薪津貼為投保薪資 8 成，雙親各請滿 6 個月後可各再領 3 個月，適用子女年齡提高到未滿 9 歲。子法預定 116/1/1 施行，正式發布後需再確認級距。',
+        todo: ['待分級表正式發布後確認級距與施行日', '試算月薪 45,800 元以上員工的就保保費增加', '更新薪資系統的就保投保薪資欄位'], sources: [SRC.esiPresident, SRC.subDraft] },
+      { id: 'nhi', prio: '中', title: '健保投保金額分級表預告修正，第 1 級調為 30,900 元', cat: '社會保險', kind: 'rule', stage: '草案預告（115/12/1）', due: '調整截止 1/22', bill: 'nhi', scope: '投保金額 30,300 元以下者',
+        summary: '衛福部 115/12/1 預告修正全民健康保險投保金額分級表，配合最低工資調整，第 1 級由 29,500 元改為 30,900 元，刪除第 2 級 30,300 元，其餘依序遞補。正式發布後，投保金額低於 30,900 元者的健保費需同步調整。',
+        todo: ['追蹤正式發布日', '核對投保金額 29,500、30,300 元的員工', '更新 1 月健保自付額扣繳'], sources: [SRC.nhi] },
+      { id: 'envmon', prio: '中', title: '勞工作業環境監測實施辦法修正，部分規定 116/1/1 施行', cat: '職業安全衛生', kind: 'rule', stage: '已發布．部分 116/1/1 施行', due: '1/1 前更新監測計畫', bill: 'envmon', scope: '有害作業場所',
+        summary: '勞動部 115/6/12 修正發布：新增 1-溴丙烷、甲醛、環氧乙烷等 13 項化學物質為定期監測項目，鑄造、人造石等行業增列結晶型游離二氧化矽；監測結果達容許暴露標準以上者，頻率由每 6 個月縮短為每 3 個月；應組成監測評估小組的門檻由勞工 500 人降為 300 人。',
+        todo: ['盤點廠區是否使用新增的 13 項化學物質', '更新 116 年作業環境監測計畫與頻率', '確認監測評估小組成員（含職業衛生技師）'], sources: [SRC.envmon] },
+      { id: 'osh', prio: '低', title: '職安法新制已施行：雇主須建立職場霸凌防治機制', cat: '職場平權與申訴', kind: 'law', stage: '已施行（115/7/1）', due: '確認是否已完成', bill: 'osh', scope: '全體員工',
+        summary: '修正後職業安全衛生法與 11 部子法自 115/7/1 施行。新增職場霸凌防治專章，雇主須建立預防、申訴、調查及處理機制；最高負責人為行為人時，受害者可直接向地方主管機關申訴。職安署 7/14 另公告新版《職場不法侵害預防指引》。',
+        todo: ['確認已訂定職場霸凌防治措施與申訴管道', '依新版指引檢視不法侵害預防計畫'], sources: [SRC.osh, SRC.oshGuide] },
+      { id: 'lpa', prio: '低', title: '純舊制勞工可自願提繳勞退，並可合意提前結算舊制年資', cat: '退休與年金', kind: 'rule', stage: '已施行（115/7/17）', due: '有適用者再處理', bill: 'lpa', scope: '純舊制勞工',
+        summary: '勞動部 115/7/15 修正發布勞工退休金條例施行細則，7/17 起施行。純舊制勞工可在工資 6% 內自願提繳；符合退休要件者經勞雇合意，可在契約存續中提前結算舊制年資退休金，全數移入勞保局個人專戶。若仍有未結清的舊制年資，雇主仍須依規定提撥退休準備金。',
+        todo: ['盤點公司是否有純舊制勞工', '有員工申請時，依專區表單辦理'], sources: [SRC.lpa] },
+      { id: 'tax', prio: '低', title: '116 年度綜所稅免稅額、扣除額與課稅級距不調整', cat: '稅務與扣繳', kind: 'notice', stage: '財政部公告（115/12/1）', due: '不需調整', bill: '', scope: '全體員工',
+        summary: '財政部 115/12/1 公告：116 年度消費者物價指數漲幅 1.87%，未達 3% 門檻，免稅額、標準扣除額、薪資所得特別扣除額、課稅級距及退職所得定額免稅金額都不調整，適用 117 年 5 月申報。薪資扣繳設定不需因此變更。',
+        todo: ['確認 116 年度扣繳設定沿用現行金額'], sources: [SRC.tax] }
+    ];
+    const kindLabel = { law: '法律案', rule: '行政命令', wage: '最低工資審議', notice: '主管機關公告' };
+
+    // 法案立法追蹤
+    const LAW = ['行政院會通過', '一讀', '委員會審查', '二讀', '三讀', '總統公布', '施行'];
+    const RULE = ['草案預告', '預告期滿', '發布', '施行'];
+    const WAGE = ['審議會決議', '行政院核定', '施行'];
+    const STEPS = { law: LAW, rule: RULE, wage: WAGE };
+    const bills = [
+      ['gender', '性別平等工作法修正（產假 14 週、陪產假 14 日、育兒假 60 日）', '工時與假勤', '全體員工', 'law', 5, '115/11/13 三讀，12/2 總統公布（華總一義字第 11500119061 號）；施行日由行政院定之，已宣布 116/1/1 上路', SRC.gePresident],
+      ['esi', '就業保險法修正（育兒留停津貼 6+3、投保薪資分級表）', '社會保險', '全體員工', 'law', 5, '115/11/13 三讀，12/2 總統公布（華總一義字第 11500119071 號）', SRC.esiPresident],
+      ['esisub', '就業保險投保薪資分級表等 6 項子法（預定 116/1/1 施行）', '社會保險', '全體員工', 'rule', 1, '115/12/3 預告，意見期限 12/8；待正式發布', SRC.subDraft],
+      ['minwage', '116 年最低工資調整（月 30,900 元、時 205 元）', '工資與薪酬', '最低工資與時薪人員', 'wage', 1, '115/9/24 審議會決議，行政院核定，116/1/1 施行', SRC.wage],
+      ['li', '勞工保險、職災保險投保薪資分級表修正', '社會保險', '全體員工', 'rule', 2, '115/11/17 勞動部令修正發布，116/1/1 施行', SRC.liTable],
+      ['pension', '勞工退休金月提繳工資分級表修正', '退休與年金', '全體員工', 'rule', 2, '配合最低工資調整第 26、27 級，116/1/1 施行', SRC.liAuto],
+      ['nhi', '全民健康保險投保金額分級表修正', '社會保險', '全體員工', 'rule', 1, '115/12/1 衛福部預告（7 日）；待報行政院核定後發布', SRC.nhi],
+      ['envmon', '勞工作業環境監測實施辦法修正', '職業安全衛生', '有害作業場所', 'rule', 2, '115/6/12 修正發布，部分條文 116/1/1 施行', SRC.envmon],
+      ['osh', '職業安全衛生法修正（職場霸凌防治專章）', '職場平權與申訴', '全體員工', 'law', 6, '修正條文與 11 部子法 115/7/1 施行', SRC.osh],
+      ['lpa', '勞工退休金條例施行細則修正（純舊制勞工自願提繳）', '退休與年金', '純舊制勞工', 'rule', 3, '115/7/15 發布，7/17 施行', SRC.lpa],
+      ['ass', '替代役役男薪俸基準表修正', '兵役與替代役', '替代役', 'rule', 3, '115/12/10 役政司公告，追溯 115/7/1 生效', SRC.dca]
+    ];
+    const alertOfBill = { gender: 'gender', esi: 'esi', esisub: 'esi', minwage: 'minwage', li: 'li', pension: 'li', nhi: 'nhi', envmon: 'envmon', osh: 'osh', lpa: 'lpa', ass: 'ass' };
+
+    const seen = this.state.seen;
+    const unread = alertDefs.filter((d) => !seen[d.id]).length;
     const tab = this.state.tab;
     const tdefs = [
       ['總覽', 'cal', '行事曆總覽', '所有法令期限與待辦日期', '', 'M3 5h18v16H3zM3 10h18M8 3v4M16 3v4'],
-      ['法令追蹤', 'alert', '法令異動提醒', '已公布、需要調整', '3', 'M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21h4'],
-      ['法令追蹤', 'bills', '法案立法追蹤', '一讀到三讀、公布、施行', '', 'M4 4h12l4 4v12H4zM8 12h8M8 16h5'],
+      ['法令追蹤', 'alert', '法令異動提醒', '已公布、需要調整', unread ? String(unread) : '', 'M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21h4'],
+      ['法令追蹤', 'bills', '法案立法追蹤', '一讀到三讀、公布、施行', String(bills.length), 'M4 4h12l4 4v12H4zM8 12h8M8 16h5'],
       ['設定', 'owners', '通知對象設定', '各類法令由誰負責', '', 'M16 19v-1a4 4 0 0 0-8 0v1M12 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6'],
-      ['設定', 'watch', '爬取監控需求', '要追蹤的網站與關鍵字', '3', 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14M20 20l-4-4']
+      ['設定', 'watch', '爬取監控需求', '要追蹤的網站與關鍵字', '', 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14M20 20l-4-4']
     ];
     const tabs = tdefs.map(([group, id, label, desc, badge, icon], i) => {
       const on = tab === id;
@@ -490,18 +581,6 @@ class Component extends DCLogic {
       };
     });
     const catNames = ['工資與薪酬', '工時與假勤', '社會保險', '退休與年金', '稅務與扣繳', '福利與獎酬', '職業安全衛生', '招募與特定人員進用', '兵役與替代役', '職場平權與申訴'];
-    const LAW = ['行政院會通過', '一讀', '委員會審查', '二讀', '三讀', '總統公布', '施行'];
-    const RULE = ['草案預告', '預告期滿', '發布', '施行'];
-    const bills = [
-      ['minwage', '最低工資法修正草案（示意）', '工資與薪酬', '全體員工', 'law', 2, '人資主管'],
-      ['leave', '勞工請假規則修正：家庭照顧假（示意）', '工時與假勤', '全體員工', 'rule', 0, '人資專員'],
-      ['li', '勞保投保薪資分級表調整（示意）', '社會保險', '全體員工', 'rule', 2, '薪資承辦'],
-      ['pension', '勞工退休金月提繳工資分級表（示意）', '退休與年金', '全體員工', 'rule', 2, '薪資承辦'],
-      ['tax', '所得稅法薪資扣除額修正（示意）', '稅務與扣繳', '全體員工', 'law', 1, '財務承辦'],
-      ['health', '勞工健康保護規則修正（示意）', '職業安全衛生', '輪班人員', 'rule', 0, '職安主管'],
-      ['esa', '就業服務法外籍人員條文修正（示意）', '招募與特定人員進用', '外籍人員', 'law', 3, '招募負責人'],
-      ['ass', '替代役役男薪俸基準表修正', '兵役與替代役', '替代役', 'rule', 3, '人資專員']
-    ];
     const cat = this.state.cat;
     const cats = ['全部'].concat(catNames).map((name) => {
       const on = cat === name;
@@ -511,13 +590,14 @@ class Component extends DCLogic {
     });
     const shown = bills.filter((b) => cat === '全部' || b[2] === cat);
     const selId = shown.some((b) => b[0] === this.state.bill) ? this.state.bill : (shown[0] ? shown[0][0] : null);
+    const goAlertId = (aid) => () => this.setState({ tab: 'alert', alert: aid, seen: Object.assign({}, this.state.seen, { [aid]: true }) });
     const toObj = (b) => {
-      const st = b[4] === 'law' ? LAW : RULE;
+      const st = STEPS[b[4]];
       const done = b[5] === st.length - 1;
-      return { id: b[0], title: b[1], cat: b[2], scope: b[3], kind: b[4], idx: b[5], owner: b[6], steps: st,
-        hasAlert: ['ass', 'li', 'pension'].indexOf(b[0]) >= 0,
-        goAlert: () => this.setState({ tab: 'alert', alert: b[0] }),
-        kindLabel: b[4] === 'law' ? '法律案（立法院）' : '行政命令（主管機關）', stage: st[b[5]],
+      return { id: b[0], title: b[1], cat: b[2], scope: b[3], kind: b[4], idx: b[5], owner: OWNER[b[2]], steps: st, note: b[6], src: b[7],
+        hasAlert: !!alertOfBill[b[0]],
+        goAlert: goAlertId(alertOfBill[b[0]]),
+        kindLabel: b[4] === 'law' ? '法律案（立法院）' : b[4] === 'wage' ? '最低工資（審議會）' : '行政命令（主管機關）', stage: st[b[5]],
         stageStyle: 'border-radius: 999px; padding: 2px 10px; font-weight: 500; ' + (done ? 'background: #ECFDF5; color: #047857' : 'background: #FFF7ED; color: #9A3412') };
     };
     const billList = shown.map((b) => {
@@ -528,40 +608,40 @@ class Component extends DCLogic {
       return o;
     });
     const selB = bills.find((b) => b[0] === selId);
-    const sel = selB ? toObj(selB) : { hasAlert: false, goAlert: null, title: '', kindLabel: '', stage: '', steps: [], idx: 0, kind: 'law' };
+    const sel = selB ? toObj(selB) : { hasAlert: false, goAlert: null, title: '', kindLabel: '', stage: '', steps: [], idx: 0, kind: 'law', note: '', src: { label: '', url: '' } };
+    const selDone = sel.idx === sel.steps.length - 1;
     const selStages = sel.steps.map((name, i) => ({ name,
-      bar: 'height: 6px; border-radius: 3px; background: ' + (i < sel.idx ? '#1D4ED8' : i === sel.idx ? '#EA580C' : '#E3E6EA'),
+      bar: 'height: 6px; border-radius: 3px; background: ' + (i < sel.idx || (selDone && i === sel.idx) ? '#1D4ED8' : i === sel.idx ? '#EA580C' : '#E3E6EA'),
       text: 'font-size: 12px; text-align: center; ' + (i === sel.idx ? 'font-weight: 700; color: #9A3412' : i < sel.idx ? 'color: #111827' : 'color: #6B7280') }));
     const selActions = sel.kind === 'law'
       ? [{ when: '三讀通過時', what: '通知 owner 估算成本與受影響人數' }, { when: '總統公布時', what: '建立調整任務，排入生效日前 30 天' }, { when: '施行日前 7 天', what: '再次提醒 owner 與承辦' }]
+      : sel.kind === 'wage'
+      ? [{ when: '審議會決議時', what: '通知 owner 估算調薪成本' }, { when: '行政院核定時', what: '建立調薪任務，對齊 1 月計薪週' }, { when: '施行日前 7 天', what: '再次提醒 owner 與承辦' }]
       : [{ when: '草案預告時', what: '通知 owner 評估影響，必要時提出意見' }, { when: '正式發布時', what: '建立調整任務，對齊下一個計薪週' }, { when: '施行日前 7 天', what: '再次提醒 owner 與承辦' }];
-    const alertDefs = [
-      { id: 'ass', prio: '高', title: '研發替代役第二階段薪俸每月調增 2,000 元', cat: '兵役與替代役', stage: '已施行（追溯 7/1）', owner: '人資專員', due: '調整截止 12/24', bill: '替代役役男薪俸基準表修正', scope: '替代役第二階段', summary: '', todo: [] },
-      { id: 'li', prio: '中', title: '勞保投保薪資分級表調整（示意）', cat: '社會保險', stage: '已發布．2027/1/1 生效', owner: '薪資承辦', due: '1 月計薪週前', bill: '勞保投保薪資分級表調整（示意）', scope: '全體員工', summary: '主管機關發布新版勞保投保薪資分級表，自 2027 年 1 月 1 日起適用。需核對每位員工的投保薪資級距，並更新 1 月薪資的勞保自付額扣繳。', todo: ['核對全體員工投保薪資級距', '更新 1 月勞保自付額扣繳設定', '通知員工保費變動'] },
-      { id: 'pension', prio: '中', title: '勞工退休金月提繳工資分級表調整（示意）', cat: '退休與年金', stage: '已發布．2027/1/1 生效', owner: '薪資承辦', due: '1 月計薪週前', bill: '勞工退休金月提繳工資分級表（示意）', scope: '全體員工', summary: '新版月提繳工資分級表自 2027 年 1 月 1 日起適用。雇主 6% 提繳金額需依新級距重新計算，並確認員工自提比例的扣款。', todo: ['依新級距重算雇主 6% 提繳', '確認員工自提扣款', '更新財務預算'] }
-    ];
+
     const curId = this.state.alert;
-    const billIdOf = { ass: 'ass', li: 'li', pension: 'pension' };
-    const catOf = { ass: '兵役與替代役', li: '社會保險', pension: '退休與年金' };
-    const goBillFor = (id) => () => this.setState({ tab: 'bills', cat: catOf[id], bill: billIdOf[id] });
-    const prioStyleOf = (p) => 'flex: none; padding: 3px 10px; border-radius: 4px; font-weight: 700; font-size: 12px; ' + (p === '高' ? 'background: #EA580C; color: #fff' : 'background: #FEF3C7; color: #92400E');
+    const prioStyleOf = (p) => 'flex: none; padding: 3px 10px; border-radius: 4px; font-weight: 700; font-size: 12px; ' + (p === '高' ? 'background: #EA580C; color: #fff' : p === '中' ? 'background: #FEF3C7; color: #92400E' : 'background: #E2E8F0; color: #334155');
     const alerts = alertDefs.map((d) => {
       const on = d.id === curId;
-      return Object.assign({}, d, { active: on ? 'true' : 'false', isNew: !this.state.seen[d.id] && !on, prioStyle: prioStyleOf(d.prio),
+      return Object.assign({}, d, { owner: OWNER[d.cat], active: on ? 'true' : 'false', isNew: !seen[d.id] && !on, prioStyle: prioStyleOf(d.prio),
         pick: () => this.setState({ alert: d.id, seen: Object.assign({}, this.state.seen, { [d.id]: true }) }),
         rowStyle: 'display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; width: 100%; min-height: 56px; text-align: left; font-family: inherit; color: #111827; cursor: pointer; border-radius: 10px; padding: 10px 14px; ' + (on ? 'background: #FFF7ED; border: 2px solid #EA580C' : 'background: #fff; border: 1px solid #E3E6EA') });
     });
     const curDef = alertDefs.find((d) => d.id === curId) || alertDefs[0];
-    const cur = Object.assign({}, curDef, { prioStyle: prioStyleOf(curDef.prio), goBill: goBillFor(curDef.id), todo: curDef.todo.map((t) => ({ text: t })) });
-    const unread = alertDefs.filter((d) => !this.state.seen[d.id]).length;
+    const curBill = bills.find((b) => b[0] === curDef.bill);
+    const cur = Object.assign({}, curDef, { owner: OWNER[curDef.cat], prioStyle: prioStyleOf(curDef.prio), kindLabel: kindLabel[curDef.kind],
+      hasBill: !!curBill, billTitle: curBill ? curBill[1] : '',
+      goBill: () => this.setState({ tab: 'bills', cat: curBill ? curBill[2] : '全部', bill: curDef.bill }),
+      todo: curDef.todo.map((t) => ({ text: t })) });
     const created = this.state.created;
     return {
-      alerts, cur, unread, isAss: curId === 'ass', notAss: curId !== 'ass',
-      days, tasks, stages, tabs, cats, billList, noBills: billList.length === 0, hasSel: !!selB, sel, selStages, selActions,
+      alerts, cur, unread, isAss: curDef.id === 'ass', notAss: curDef.id !== 'ass',
+      days, todayLabel, upcoming, tasks, tabs, cats, billList, noBills: billList.length === 0, hasSel: !!selB, sel, selStages, selActions,
       stageGrid: 'display: grid; grid-template-columns: repeat(' + sel.steps.length + ', minmax(0, 1fr)); gap: 6px',
       groups: ['總覽', '法令追蹤', '設定'].map((name) => ({ name, items: tabs.filter((t) => t.group === name) })),
       isCal: tab === 'cal', isAlert: tab === 'alert', isBills: tab === 'bills', isOwners: tab === 'owners', isWatch: tab === 'watch',
-      goAlert: () => this.setState({ tab: 'alert', alert: 'ass' }),
+      goAlert: () => this.setState({ tab: 'alert' }),
+      goAss: goAlertId('ass'),
       goBill: () => this.setState({ tab: 'bills', cat: '兵役與替代役', bill: 'ass' }),
       showSub: this.state.sub, toggleSub: () => this.setState({ sub: !this.state.sub }),
       doneCount: this.state.done.filter(Boolean).length,
