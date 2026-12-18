@@ -11,9 +11,33 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CFG = os.path.join(ROOT, "config", "notify.json")
-FIELDS = {"法令分類": "category", "主要 owner": "owner", "副本": "cc",
-          "Teams 標註信箱": "mention", "頻道代號": "channel"}
-EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+FIELDS = {"法令分類": "category", "主要 owner": "owner", "owner 信箱": "owner_email",
+          "副本": "cc", "副本信箱": "cc_email", "頻道代號": "channel",
+          "Teams 標註信箱": "owner_email"}  # 舊表單欄位
+LABELS = {"owner": "owner", "owner_email": "owner 信箱", "cc": "副本",
+          "cc_email": "副本信箱", "channel": "頻道代號"}
+EMAIL = re.compile(r"^[^@\s<>]+@[^@\s<>]+\.[^@\s<>]+$")
+SEP = re.compile(r"[;；,，、\n]+")
+
+
+def emails(value, label):
+    """以分號分隔（也接受逗號、全形符號、頓號、換行），也接受 Outlook 的「名字 <信箱>」。"""
+    out, bad = [], []
+    for part in SEP.split(value):
+        part = part.strip()
+        if not part:
+            continue
+        m = re.search(r"<([^<>]+)>", part)
+        addr = (m.group(1) if m else part).strip().strip("'\"")
+        addr = re.sub(r"^mailto:", "", addr, flags=re.I)
+        (out if EMAIL.match(addr) else bad).append(addr)
+    if bad:
+        sys.exit(f"{label}格式不對：{'、'.join(bad)}")
+    seen = []
+    for a in out:
+        if a.lower() not in [x.lower() for x in seen]:
+            seen.append(a)
+    return "; ".join(seen)
 
 
 def parse(body):
@@ -39,14 +63,14 @@ def main():
     changes = []
     for k, v in form.items():
         v = "" if v == "-" else v
-        if k == "mention" and v and not EMAIL.match(v):
-            sys.exit(f"Teams 標註信箱格式不對：{v}")
+        if k in ("owner_email", "cc_email") and v:
+            v = emails(v, LABELS[k])
         if k == "owner" and not v:
             sys.exit("主要 owner 不能清空")
         old = entry.get(k, "")
         if old != v:
             entry[k] = v
-            changes.append(f"- {k}：{old or '（空）'} → {v or '（空）'}")
+            changes.append(f"- {LABELS.get(k, k)}：{old or '（空）'} → {v or '（空）'}")
     if not changes:
         print(f"「{cat}」沒有變更")
         return
