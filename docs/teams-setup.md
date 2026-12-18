@@ -29,6 +29,13 @@ webhook 網址等同鑰匙，請只存在 GitHub secret，不要貼到其他地�
 
 只有 repo 管理者送出的表單會生效。信箱格式不對時不會修改，會回覆原因。
 
+## 網站上的權責分工表（R&R）
+網站「通知對象設定」頁的表格是固定的權責分工說明，內容在 `site/rr.csv`，和 Teams 實際通知對象（`config/notify.json`）分開管理。
+
+1. 開 https://github.com/auocorphr/compliance-calendar/edit/main/site/rr.csv （網站上「編輯這張表」按鈕也會開到這裡）。
+2. 一行一列，欄位用逗號分開；第一行是欄位名稱，可以自己增減欄位。內容本身有逗號時，用雙引號把那一格包起來。
+3. 按 **Commit changes**，約 1 分鐘後網站自動更新。
+
 ## 依分類分頻道（選用）
 1. 為每個頻道各建一個 webhook（步驟 1）。
 2. 在 `config/notify.json` 該分類的 `channel` 填一個代號，例如 `payroll`。

@@ -323,28 +323,17 @@ main div[style*="repeat(5"]{grid-template-columns:repeat(2,minmax(0,1fr))!import
 </sc-if>
 <sc-if value="{{isOwners}}" hint-placeholder-val="{{ false }}">
 <section id="owners" style="background: #fff; border: 1px solid #E3E6EA; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 12px">
-<h1 style="margin: 0; font-size: 22px">通知 owner 設定</h1>
-<div class="tw"><table class="t" style="width: 100%">
-<thead><tr>
-<th scope="col" style="width: 24%">法令類別</th>
-<th scope="col" style="width: 22%">主要 owner</th>
-<th scope="col" style="width: 22%">副本</th>
-<th scope="col" style="width: 32%">通知方式與時點</th>
-</tr></thead>
-<tbody>
-<tr><th scope="row" style="font-weight: 500">工資與薪酬</th><td>人資主管</td><td>財務長</td><td>Teams＋行事曆．每個立法階段變動時</td></tr>
-<tr><th scope="row" style="font-weight: 500">工時與假勤</th><td>人資專員</td><td>各部門主管</td><td>Teams＋行事曆．三讀與施行前 30 天</td></tr>
-<tr><th scope="row" style="font-weight: 500">社會保險</th><td>薪資承辦</td><td>人資主管</td><td>行事曆．公告當天與生效前 7 天</td></tr>
-<tr><th scope="row" style="font-weight: 500">退休與年金</th><td>薪資承辦</td><td>財務長</td><td>行事曆．公告當天與生效前 7 天</td></tr>
-<tr><th scope="row" style="font-weight: 500">稅務與扣繳</th><td>財務承辦</td><td>薪資承辦</td><td>Teams＋行事曆．公告當天</td></tr>
-<tr><th scope="row" style="font-weight: 500">福利與獎酬</th><td>人資主管</td><td>福委會</td><td>Teams．三讀與公布時</td></tr>
-<tr><th scope="row" style="font-weight: 500">職業安全衛生</th><td>職安主管</td><td>廠務主管</td><td>Teams＋行事曆．公告當天</td></tr>
-<tr><th scope="row" style="font-weight: 500">招募與特定人員進用</th><td>招募負責人</td><td>人資主管</td><td>Teams．公布時</td></tr>
-<tr><th scope="row" style="font-weight: 500">兵役與替代役</th><td>人資專員</td><td>薪資承辦</td><td>Teams＋行事曆．公告當天</td></tr>
-<tr><th scope="row" style="font-weight: 500">職場平權與申訴</th><td>人資主管</td><td>法務</td><td>Teams．三讀與施行前 30 天</td></tr>
-</tbody>
-</table></div>
-<div><button type="button" style="min-height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid #CBD5E1; background: #fff; font-size: 14px; font-family: inherit; cursor: pointer">新增規則</button></div>
+<h1 style="margin: 0; font-size: 22px">權責分工（R&amp;R）</h1>
+<div class="tw"><div role="table" aria-label="權責分工" style="width: 100%">
+<div role="row" style="{{rrGrid}}"><sc-for list="{{rrHead}}" as="h" hint-placeholder-count="4"><div role="columnheader" style="padding: 10px 12px; font-size: 12px; color: #4B5563; font-weight: 500; background: #F8F9FB; border-bottom: 1px solid #E3E6EA">{{h.text}}</div></sc-for></div>
+<sc-for list="{{rrRows}}" as="r" hint-placeholder-count="10">
+<div role="row" style="{{rrGrid}}"><sc-for list="{{r.cells}}" as="c" hint-placeholder-count="4"><div role="cell" style="padding: 10px 12px; font-size: 13px; border-bottom: 1px solid #E3E6EA{{c.bold}}">{{c.text}}</div></sc-for></div>
+</sc-for>
+</div></div>
+<div style="display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center">
+<a href="https://github.com/auocorphr/compliance-calendar/edit/main/site/rr.csv" target="_blank" rel="noopener" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid #CBD5E1; background: #fff; color: #111827; font-size: 14px; text-decoration: none">編輯這張表</a>
+<span style="font-size: 12px; color: #6B7280">表格內容在 site/rr.csv，存檔後約 1 分鐘網站自動更新。Teams 通知實際發給誰，請用<a href="https://github.com/auocorphr/compliance-calendar/issues/new?template=notify-owner.yml" target="_blank" rel="noopener">通知對象表單</a>設定。</span>
+</div>
 </section>
 </sc-if>
 <sc-if value="{{isWatch}}" hint-placeholder-val="{{ false }}">
@@ -460,9 +449,34 @@ main div[style*="repeat(5"]{grid-template-columns:repeat(2,minmax(0,1fr))!import
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { done: [false, false, false, false], created: false, tab: 'alert', sub: false, cat: '全部', bill: null, alert: 'ass', seen: { ass: true } };
+    this.state = { done: [false, false, false, false], created: false, tab: 'alert', sub: false, cat: '全部', bill: null, alert: 'ass', seen: { ass: true }, rr: null };
+    // 權責分工表讀 site/rr.csv（第一列是欄位名稱），讀不到時用下方預設內容
+    if (typeof fetch === 'function' && typeof location !== 'undefined' && /^https?:/.test(location.protocol)) {
+      fetch('rr.csv?t=' + Date.now(), { cache: 'no-store' }).then((r) => r.ok ? r.text() : Promise.reject(r.status))
+        .then((t) => { const rows = Component.csv(t); if (rows.length > 1) this.setState({ rr: rows }); }).catch(() => {});
+    }
+  }
+  static csv(text) {
+    const rows = []; let row = [], cell = '', q = false;
+    text = text.replace(/^\uFEFF/, '');
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (q) { if (ch === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += ch; }
+      else if (ch === '"') q = true;
+      else if (ch === ',' || ch === '，') { row.push(cell.trim()); cell = ''; }
+      else if (ch === '\n' || ch === '\r') { if (ch === '\r' && text[i + 1] === '\n') i++; row.push(cell.trim()); cell = ''; if (row.some((c) => c)) rows.push(row); row = []; }
+      else cell += ch;
+    }
+    row.push(cell.trim()); if (row.some((c) => c)) rows.push(row);
+    return rows;
   }
   renderVals() {
+    const rr = this.state.rr || [['法令類別', '主要 owner', '副本', '通知方式與時點'],
+      ['工資與薪酬', '人資主管', '財務長', 'Teams＋行事曆．每個立法階段變動時'], ['工時與假勤', '人資專員', '各部門主管', 'Teams＋行事曆．三讀與施行前 30 天'],
+      ['社會保險', '薪資承辦', '人資主管', '行事曆．公告當天與生效前 7 天'], ['退休與年金', '薪資承辦', '財務長', '行事曆．公告當天與生效前 7 天'],
+      ['稅務與扣繳', '財務承辦', '薪資承辦', 'Teams＋行事曆．公告當天'], ['福利與獎酬', '人資主管', '福委會', 'Teams．三讀與公布時'],
+      ['職業安全衛生', '職安主管', '廠務主管', 'Teams＋行事曆．公告當天'], ['招募與特定人員進用', '招募負責人', '人資主管', 'Teams．公布時'],
+      ['兵役與替代役', '人資專員', '薪資承辦', 'Teams＋行事曆．公告當天'], ['職場平權與申訴', '人資主管', '法務', 'Teams．三讀與施行前 30 天']];
     // 資料整理自政府官方網站，最後更新 2026/12/18。來源見各則 sources / src。
     const OWNER = { '工資與薪酬': '人資主管', '工時與假勤': '人資專員', '社會保險': '薪資承辦', '退休與年金': '薪資承辦', '稅務與扣繳': '財務承辦', '福利與獎酬': '人資主管', '職業安全衛生': '職安主管', '招募與特定人員進用': '招募負責人', '兵役與替代役': '人資專員', '職場平權與申訴': '人資主管' };
     const SRC = {
@@ -715,6 +729,9 @@ class Component extends DCLogic {
       todo: curDef.todo.map((t) => ({ text: t })) });
     const created = this.state.created;
     return {
+      rrHead: rr[0].map((t) => ({ text: t })),
+      rrRows: rr.slice(1).map((r) => ({ cells: rr[0].map((_, i) => ({ text: r[i] || '', bold: i === 0 ? '; font-weight: 500' : '' })) })),
+      rrGrid: 'display: grid; grid-template-columns: repeat(' + rr[0].length + ', minmax(110px, 1fr)); min-width: ' + Math.max(rr[0].length * 140, 320) + 'px',
       alerts, cur, unread, isAss: curDef.id === 'ass', notAss: curDef.id !== 'ass',
       days, todayLabel, upcoming, monthTitle, listTitle, calNav, tasks, tabs, cats, billList, noBills: billList.length === 0, hasSel: !!selB, sel, selStages, selActions,
       stageGrid: 'display: grid; grid-template-columns: repeat(' + sel.steps.length + ', minmax(0, 1fr)); gap: 6px',
