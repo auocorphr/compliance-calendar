@@ -33,7 +33,7 @@ body:
     id: owner_email
     attributes:
       label: owner 信箱
-      description: owner 的公司信箱（Teams 登入帳號），卡片會 @ 他。填 - 取消標註。
+      description: owner 的公司信箱（Teams 登入帳號），卡片會 @ 他。多人用分號（;）分開，也可以直接貼 Outlook 收件人。填 - 取消標註。
   - type: input
     id: cc
     attributes:
@@ -43,7 +43,7 @@ body:
     id: cc_email
     attributes:
       label: 副本信箱
-      description: 副本的公司信箱，卡片會 @ 他們。多人用逗號分開，順序和上面的副本名字一致。填 - 取消標註。
+      description: 副本的公司信箱，卡片會 @ 他們。多人用分號（;）分開，可直接貼 Outlook 收件人，順序和上面的副本名字一致。填 - 取消標註。
   - type: input
     id: channel
     attributes:

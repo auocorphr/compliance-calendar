@@ -1,5 +1,5 @@
 {
-  "_說明": "每個法令分類對應一位 owner 與副本。owner_email、cc_email 填公司信箱（Teams 登入帳號）時，卡片會 @ 標註；副本多人時 cc 用頓號、cc_email 用逗號分開，順序要一致。留空就只寫名字。channel 對應 GitHub secret TEAMS_WEBHOOKS 裡的鍵，留空用預設頻道 TEAMS_WEBHOOK_URL。",
+  "_說明": "每個法令分類對應一位 owner 與副本。owner_email、cc_email 填公司信箱（Teams 登入帳號）時，卡片會 @ 標註；副本多人時 cc 用頓號、cc_email 用分號分開，順序要一致。留空就只寫名字。channel 對應 GitHub secret TEAMS_WEBHOOKS 裡的鍵，留空用預設頻道 TEAMS_WEBHOOK_URL。",
   "payroll": {
     "_說明": "每月最後 7 天為計薪週，次月 5 日付薪。調整截止日 = 計薪週前一個工作日。",
     "calc_week_days": 7,

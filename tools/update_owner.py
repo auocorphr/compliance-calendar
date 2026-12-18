@@ -16,7 +16,28 @@ FIELDS = {"法令分類": "category", "主要 owner": "owner", "owner 信箱": "
           "Teams 標註信箱": "owner_email"}  # 舊表單欄位
 LABELS = {"owner": "owner", "owner_email": "owner 信箱", "cc": "副本",
           "cc_email": "副本信箱", "channel": "頻道代號"}
-EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+EMAIL = re.compile(r"^[^@\s<>]+@[^@\s<>]+\.[^@\s<>]+$")
+SEP = re.compile(r"[;；,，、\n]+")
+
+
+def emails(value, label):
+    """以分號分隔（也接受逗號、全形符號、頓號、換行），也接受 Outlook 的「名字 <信箱>」。"""
+    out, bad = [], []
+    for part in SEP.split(value):
+        part = part.strip()
+        if not part:
+            continue
+        m = re.search(r"<([^<>]+)>", part)
+        addr = (m.group(1) if m else part).strip().strip("'\"")
+        addr = re.sub(r"^mailto:", "", addr, flags=re.I)
+        (out if EMAIL.match(addr) else bad).append(addr)
+    if bad:
+        sys.exit(f"{label}格式不對：{'、'.join(bad)}")
+    seen = []
+    for a in out:
+        if a.lower() not in [x.lower() for x in seen]:
+            seen.append(a)
+    return "; ".join(seen)
 
 
 def parse(body):
@@ -42,14 +63,8 @@ def main():
     changes = []
     for k, v in form.items():
         v = "" if v == "-" else v
-        if k == "owner_email" and v and not EMAIL.match(v):
-            sys.exit(f"owner 信箱格式不對：{v}")
-        if k == "cc_email" and v:
-            mails = [m for m in re.split(r"[、,，;；\s]+", v) if m]
-            bad = [m for m in mails if not EMAIL.match(m)]
-            if bad:
-                sys.exit(f"副本信箱格式不對：{'、'.join(bad)}")
-            v = ", ".join(mails)
+        if k in ("owner_email", "cc_email") and v:
+            v = emails(v, LABELS[k])
         if k == "owner" and not v:
             sys.exit("主要 owner 不能清空")
         old = entry.get(k, "")
