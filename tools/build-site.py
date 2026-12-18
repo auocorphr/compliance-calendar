@@ -33,7 +33,7 @@ const proc=(node,scope)=>{
 const tpl=document.getElementById('tpl'),root=document.getElementById('app');
 '''+logic+r'''
 const comp=new Component({});
-function render(){const f=tpl.content.cloneNode(true);proc(f,comp.renderVals());root.replaceChildren(f)}
+function render(){const n0=root.querySelector('nav'),sl=n0?n0.scrollLeft:0;const f=tpl.content.cloneNode(true);proc(f,comp.renderVals());root.replaceChildren(f);const n=root.querySelector('nav');if(n){n.scrollLeft=sl;const a=n.querySelector('[aria-pressed="true"]');if(a&&n.scrollWidth>n.clientWidth){const r=a.getBoundingClientRect(),nr=n.getBoundingClientRect();if(r.left<nr.left||r.right>nr.right)n.scrollLeft+=r.left-nr.left-(nr.width-r.width)/2}}}
 render();
 }
 '''
@@ -43,7 +43,7 @@ out=f'''<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>法遵行事曆 模擬畫面</title>
-<meta name="claude:search" content="法遵行事曆的互動模擬畫面，以替代役薪俸調整為第一個情境。左側選單分成總覽、法令追蹤、設定三區，可切換行事曆、法令異動提醒、法案立法追蹤、通知對象與爬取監控需求頁面。類似人資法遵提醒儀表板。">
+<meta name="claude:search" content="法遵行事曆的互動模擬畫面，以替代役薪俸調整為第一個情境。左側選單分成總覽、法令追蹤、設定三區，可切換行事曆、法令異動提醒、法案立法追蹤、通知對象與爬取監控需求頁面；手機上選單改為頂部可橫向滑動的頁簽。類似人資法遵提醒儀表板。">
 {helmet.strip()}
 </head>
 <body>
