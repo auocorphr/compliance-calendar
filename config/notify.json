@@ -1,0 +1,20 @@
+{
+  "_說明": "每個法令分類對應一位 owner 與副本。mention 填公司信箱（Teams 登入帳號）時，卡片會 @ 標註此人；留空就只寫名字。channel 對應 GitHub secret TEAMS_WEBHOOKS 裡的鍵，留空用預設頻道 TEAMS_WEBHOOK_URL。",
+  "payroll": {
+    "_說明": "每月最後 7 天為計薪週，次月 5 日付薪。調整截止日 = 計薪週前一個工作日。",
+    "calc_week_days": 7,
+    "pay_day": 5
+  },
+  "categories": {
+    "工資與薪酬":       {"owner": "人資主管",   "cc": "財務長",     "mention": "", "channel": ""},
+    "工時與假勤":       {"owner": "人資專員",   "cc": "各部門主管", "mention": "", "channel": ""},
+    "社會保險":         {"owner": "薪資承辦",   "cc": "人資主管",   "mention": "", "channel": ""},
+    "退休與年金":       {"owner": "薪資承辦",   "cc": "財務長",     "mention": "", "channel": ""},
+    "稅務與扣繳":       {"owner": "財務承辦",   "cc": "薪資承辦",   "mention": "", "channel": ""},
+    "福利與獎酬":       {"owner": "人資主管",   "cc": "福委會",     "mention": "", "channel": ""},
+    "職業安全衛生":     {"owner": "職安主管",   "cc": "廠務主管",   "mention": "", "channel": ""},
+    "招募與特定人員進用": {"owner": "招募負責人", "cc": "人資主管",   "mention": "", "channel": ""},
+    "兵役與替代役":     {"owner": "人資專員",   "cc": "薪資承辦",   "mention": "", "channel": ""},
+    "職場平權與申訴":   {"owner": "人資主管",   "cc": "法務",       "mention": "", "channel": ""}
+  }
+}

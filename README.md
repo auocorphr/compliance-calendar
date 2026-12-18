@@ -6,7 +6,7 @@
 - [x] 互動模擬畫面（第一個情境：替代役薪俸調整）：`design/`
 - [ ] 爬蟲與資料模型
 - [ ] 行事曆訂閱（.ics）
-- [ ] 通知（Email／行事曆）
+- [x] Teams 通知：每日檢查，依分類通知 owner（設定方式見 [docs/teams-setup.md](docs/teams-setup.md)）
 
 ## 主要功能
 | 區塊 | 頁簽 | 用途 |
