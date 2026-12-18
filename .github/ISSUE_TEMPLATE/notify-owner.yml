@@ -1,0 +1,46 @@
+name: 調整通知對象
+description: 修改某個法令分類的 owner、副本、Teams 標註或頻道。送出後約 1 分鐘自動生效。
+title: "[通知對象] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        只填要改的欄位，留空的欄位維持原設定。要清空某個欄位請填一個減號 `-`。
+        目前設定見 [config/notify.json](https://github.com/auocorphr/compliance-calendar/blob/main/config/notify.json)。
+  - type: dropdown
+    id: category
+    attributes:
+      label: 法令分類
+      options:
+        - 工資與薪酬
+        - 工時與假勤
+        - 社會保險
+        - 退休與年金
+        - 稅務與扣繳
+        - 福利與獎酬
+        - 職業安全衛生
+        - 招募與特定人員進用
+        - 兵役與替代役
+        - 職場平權與申訴
+    validations:
+      required: true
+  - type: input
+    id: owner
+    attributes:
+      label: 主要 owner
+      description: 顯示在卡片上的名字或職稱，例如「王小明」或「薪資承辦」
+  - type: input
+    id: cc
+    attributes:
+      label: 副本
+      description: 多人用頓號分開，例如「人資主管、財務長」
+  - type: input
+    id: mention
+    attributes:
+      label: Teams 標註信箱
+      description: 填 owner 的公司信箱（Teams 登入帳號），卡片會 @ 他。填 - 取消標註。
+  - type: input
+    id: channel
+    attributes:
+      label: 頻道代號
+      description: 要發到別的頻道才填，需先在 secret TEAMS_WEBHOOKS 設好同名代號。填 - 改回預設頻道。

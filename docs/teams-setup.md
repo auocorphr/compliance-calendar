@@ -22,6 +22,13 @@ webhook 網址等同鑰匙，請只存在 GitHub secret，不要貼到其他地�
 
 測試成功後，下一次每日檢查（或再手動執行一次並取消打勾）就會發出真正的異動通知。
 
+## 調整通知對象（手機可用）
+1. 開 https://github.com/auocorphr/compliance-calendar/issues/new?template=notify-owner.yml
+2. 選法令分類，只填要改的欄位（owner、副本、Teams 標註信箱、頻道代號），留空的維持原設定，填 `-` 代表清空。
+3. 按 **Create**（Submit new issue）。約 1 分鐘後表單下方會回覆改了什麼，並自動關閉。
+
+只有 repo 管理者送出的表單會生效。信箱格式不對時不會修改，會回覆原因。
+
 ## 依分類分頻道（選用）
 1. 為每個頻道各建一個 webhook（步驟 1）。
 2. 在 `config/notify.json` 該分類的 `channel` 填一個代號，例如 `payroll`。

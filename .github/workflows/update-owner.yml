@@ -1,0 +1,64 @@
+name: 調整通知對象
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: update-owner
+  cancel-in-progress: false
+
+jobs:
+  update:
+    if: startsWith(github.event.issue.title, '[通知對象]')
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ISSUE: ${{ github.event.issue.number }}
+      AUTHOR: ${{ github.event.issue.user.login }}
+      BODY: ${{ github.event.issue.body }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 確認有修改權限
+        run: |
+          perm=$(gh api "repos/$GITHUB_REPOSITORY/collaborators/$AUTHOR/permission" --jq .permission || echo none)
+          if [ "$perm" != "admin" ] && [ "$perm" != "write" ] && [ "$perm" != "maintain" ]; then
+            gh issue close "$ISSUE" --comment "只有 repo 管理者能調整通知對象，這次沒有變更。"
+            exit 1
+          fi
+
+      - name: 更新設定
+        run: |
+          printf '%s' "$BODY" > /tmp/body.md
+          if python3 tools/update_owner.py /tmp/body.md > /tmp/result.txt 2>&1; then
+            echo ok > /tmp/status
+          else
+            echo fail > /tmp/status
+          fi
+          cat /tmp/result.txt
+
+      - name: 存檔並回覆
+        run: |
+          if [ "$(cat /tmp/status)" = fail ]; then
+            gh issue comment "$ISSUE" --body "設定沒有變更，原因：$(cat /tmp/result.txt)
+
+          請修正後重新送出一張表單。"
+            gh issue close "$ISSUE"
+            exit 1
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898729+github-actions[bot]@users.noreply.github.com"
+          git add config/notify.json
+          if ! git diff --cached --quiet; then
+            git commit -m "調整通知對象（#$ISSUE）"
+            git pull --rebase
+            git push
+          fi
+          gh issue close "$ISSUE" --comment "$(cat /tmp/result.txt)
+
+          下一次通知起生效。"
