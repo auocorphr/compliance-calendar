@@ -79,8 +79,13 @@ main div[style*="repeat(5"]{grid-template-columns:repeat(2,minmax(0,1fr))!import
 <main data-tour="main" style="flex: 999 1 560px; min-width: 0; padding: 24px; display: flex; flex-direction: column; gap: 20px; max-width: 1240px">
 <sc-if value="{{isCal}}" hint-placeholder-val="{{ false }}">
 <section id="cal" style="background: #fff; border: 1px solid #E3E6EA; border-radius: 12px; padding: 18px">
-<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px">
-<h1 style="margin: 0; font-size: 22px">2026 年 12 月</h1>
+<div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px">
+<div data-tour="month" style="display: flex; align-items: center; gap: 6px">
+<button type="button" onClick="{{calNav.prev}}" disabled="{{calNav.noPrev}}" aria-label="上個月" title="上個月" style="{{calNav.prevStyle}}">‹</button>
+<h1 aria-live="polite" style="margin: 0; font-size: 21px; min-width: 7.6em; text-align: center; white-space: nowrap">{{monthTitle}}</h1>
+<button type="button" onClick="{{calNav.next}}" disabled="{{calNav.noNext}}" aria-label="下個月" title="下個月" style="{{calNav.nextStyle}}">›</button>
+<sc-if value="{{calNav.notNow}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{calNav.goNow}}" style="min-height: 36px; padding: 0 10px; border-radius: 8px; border: 1px solid #FDBA74; background: #FFF7ED; color: #9A3412; font-family: inherit; font-size: 13px; white-space: nowrap; cursor: pointer">回到本月</button></sc-if>
+</div>
 <span style="display: flex; gap: 10px; align-items: center"><span style="font-size: 12px; color: #6B7280">{{todayLabel}}</span><button type="button" onClick="{{toggleSub}}" style="min-height: 36px; padding: 0 12px; border-radius: 8px; border: 1px solid #CBD5E1; background: #fff; font-family: inherit; font-size: 13px; cursor: pointer">訂閱行事曆</button></span>
 </div>
 <sc-if value="{{showSub}}" hint-placeholder-val="{{ false }}">
@@ -104,12 +109,22 @@ main div[style*="repeat(5"]{grid-template-columns:repeat(2,minmax(0,1fr))!import
 <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px">
 <sc-for list="{{days}}" as="d" hint-placeholder-count="35">
 <div style="{{d.style}}">
-<div>{{d.n}}</div>
-<sc-if value="{{d.dot}}" hint-placeholder-val="{{ false }}"><div style="{{d.dotStyle}}">{{d.label}}</div></sc-if>
+<div style="{{d.numStyle}}">{{d.n}}</div>
+<sc-if value="{{d.hasHol}}" hint-placeholder-val="{{ false }}"><div style="{{d.holStyle}}">{{d.hol}}</div></sc-if>
+<sc-for list="{{d.chips}}" as="c" hint-placeholder-count="1"><div style="{{c.style}}">{{c.short}}</div></sc-for>
 </div>
 </sc-for>
 </div>
-<h3 style="margin: 18px 0 8px; font-size: 14px">本月與即將到來</h3>
+<div style="display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 12px; font-size: 12px; color: #4B5563">
+<span style="display: flex; gap: 5px; align-items: center"><i style="width: 10px; height: 10px; border-radius: 2px; background: #FEF2F2; border: 1px solid #FCA5A5"></i>放假日（依<a href="https://www.dgpa.gov.tw/information?uid=83&amp;pid=13114" target="_blank" rel="noopener">人事行政總處 116 年辦公日曆表</a>）</span>
+<span style="display: flex; gap: 5px; align-items: center"><i style="width: 10px; height: 10px; border-radius: 2px; background: #B91C1C"></i>調整截止</span>
+<span style="display: flex; gap: 5px; align-items: center"><i style="width: 10px; height: 10px; border-radius: 2px; background: #1D4ED8"></i>法令公告</span>
+<span style="display: flex; gap: 5px; align-items: center"><i style="width: 10px; height: 10px; border-radius: 2px; background: #9A3412"></i>施行日</span>
+<span style="display: flex; gap: 5px; align-items: center"><i style="width: 10px; height: 10px; border-radius: 2px; background: #047857"></i>計薪週</span>
+<span style="display: flex; gap: 5px; align-items: center"><i style="width: 10px; height: 10px; border-radius: 2px; background: #6D28D9"></i>付薪日</span>
+</div>
+<div style="margin-top: 6px; font-size: 12px; color: #6B7280">調整截止日與付薪日遇週末或國定假日時，自動提前到前一個上班日。</div>
+<h3 style="margin: 18px 0 8px; font-size: 14px">{{listTitle}}</h3>
 <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; font-size: 13px">
 <sc-for list="{{upcoming}}" as="u" hint-placeholder-count="10">
 <li style="display: flex; gap: 10px"><span style="flex: none; width: 46px; color: #6B7280">{{u.d}}</span><span style="{{u.style}}">{{u.t}}</span></li>
@@ -484,35 +499,98 @@ class Component extends DCLogic {
       tax: { label: '財政部 115/12/1', url: 'https://www.mof.gov.tw/singlehtml/384fb3077bb349ea973e7fc6f13b6974?cntId=96d53b8c8d8b4d16954e5d2ffb460107' }
     };
 
-    // 行事曆：2026 年 12 月
+    // 行事曆：可往前或往後切換月份（2026/1–2027/12）
+    // 放假日取自行政院人事行政總處「政府行政機關辦公日曆表」115 年、116 年 CSV（政府資料開放平臺 dataset 14718），平日放假與有名稱的假日。
+    const HOL = {
+      // 115 年（2026）
+      '2026-01-01': '開國紀念日', '2026-02-15': '小年夜', '2026-02-16': '除夕', '2026-02-17': '春節', '2026-02-18': '春節', '2026-02-19': '春節', '2026-02-20': '小年夜補假',
+      '2026-02-27': '和平紀念日補假', '2026-02-28': '和平紀念日', '2026-04-03': '兒童節補假', '2026-04-04': '兒童節', '2026-04-05': '清明節', '2026-04-06': '清明節補假', '2026-05-01': '勞動節',
+      '2026-06-19': '端午節', '2026-09-25': '中秋節', '2026-09-28': '教師節', '2026-10-09': '國慶日補假', '2026-10-10': '國慶日', '2026-10-25': '光復節', '2026-10-26': '光復節補假',
+      '2026-12-25': '行憲紀念日',
+      // 116 年（2027）
+      '2027-01-01': '開國紀念日', '2027-02-04': '小年夜', '2027-02-05': '除夕', '2027-02-06': '春節', '2027-02-07': '春節', '2027-02-08': '春節', '2027-02-09': '春節補假',
+      '2027-02-10': '春節補假', '2027-02-28': '和平紀念日', '2027-03-01': '和平紀念日補假', '2027-04-04': '兒童節', '2027-04-05': '清明節', '2027-04-06': '兒童節補假', '2027-04-30': '勞動節補假',
+      '2027-05-01': '勞動節', '2027-06-09': '端午節', '2027-09-15': '中秋節', '2027-09-28': '教師節', '2027-10-10': '國慶日', '2027-10-11': '國慶日補假', '2027-10-25': '光復節',
+      '2027-12-24': '行憲紀念日補假', '2027-12-25': '行憲紀念日', '2027-12-31': '開國紀念日補假'
+    };
+    const pad = (n) => (n < 10 ? '0' : '') + n;
+    const key = (y, m, d) => y + '-' + pad(m) + '-' + pad(d);
+    const dow = (y, m, d) => new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+    const dim = (y, m) => new Date(Date.UTC(y, m, 0)).getUTCDate();
+    const isOff = (y, m, d) => { const w = dow(y, m, d); return w === 0 || w === 6 || !!HOL[key(y, m, d)]; };
+    // 期限或付薪日遇週末、國定假日：提前到前一個上班日（不往後延，避免超過計薪週或法定期限）
+    const prevWork = (y, m, d) => { let t = Date.UTC(y, m - 1, d); for (;;) { const x = new Date(t); const yy = x.getUTCFullYear(), mm = x.getUTCMonth() + 1, dd = x.getUTCDate(); if (!isOff(yy, mm, dd)) return [yy, mm, dd]; t -= 86400000; } };
+    const MIN = 2026 * 12 + 0, MAX = 2027 * 12 + 11;
     const now = new Date(Date.now() + 8 * 3600 * 1000);
-    const todayN = now.getUTCFullYear() === 2026 && now.getUTCMonth() === 11 ? now.getUTCDate() : 0;
-    const marks = { 1: '#1D4ED8', 2: '#1D4ED8', 3: '#1D4ED8', 10: '#1D4ED8', 24: '#B91C1C', 25: '#1D4ED8', 27: '#047857', 28: '#047857', 29: '#047857', 30: '#047857', 31: '#047857' };
-    const evl = { 1: '健保預告', 2: '性平法公布', 3: '子法預告', 10: '役政司公告', 24: '調整截止', 25: '勞保局通函', 27: '計薪週', 28: '計薪週', 29: '計薪週', 30: '計薪週', 31: '計薪週' };
-    const days = [];
-    for (let i = 0; i < 2; i++) days.push({ n: '', label: '', dot: false, style: 'min-height: 84px', dotStyle: '' });
-    for (let n = 1; n <= 31; n++) {
-      const today = n === todayN;
-      days.push({
-        n: n, label: evl[n] || '',
-        dot: !!marks[n],
-        dotStyle: 'margin: 6px 4px 0; padding: 3px 4px; border-radius: 4px; font-size: 11px; font-weight: 500; color: #fff; background: ' + (today ? '#9A3412' : marks[n] || 'transparent'),
-        style: 'min-height: 84px; border-radius: 8px; text-align: center; padding-top: 6px; box-sizing: border-box; font-size: 13px; ' + (today ? 'background: #EA580C; color: #fff; font-weight: 700' : 'background: #F8F9FB; color: #111827')
-      });
+    const nowY = now.getUTCFullYear(), nowM = now.getUTCMonth() + 1, nowD = now.getUTCDate();
+    const nowIdx = Math.min(MAX, Math.max(MIN, nowY * 12 + nowM - 1));
+    const ymIdx = this.state.ym == null ? nowIdx : this.state.ym;
+    const vY = Math.floor(ymIdx / 12), vM = ymIdx % 12 + 1;
+    const C = { n: '#1D4ED8', r: '#B91C1C', o: '#9A3412', p: '#047857', pay: '#6D28D9' };
+    // 法令事件（日期，格子內短標，清單說明，類型）
+    const EV = [
+      ['2026-12-01', '健保預告', '衛福部預告修正健保投保金額分級表；財政部公告 116 年度綜所稅免稅額與扣除額不調整', 'n'],
+      ['2026-12-02', '性平法公布', '總統公布性別平等工作法、就業保險法修正', 'n'],
+      ['2026-12-03', '子法預告', '勞動部預告性平法與就保法相關子法（含就保投保薪資分級表，上限 50,600 元）', 'n'],
+      ['2026-12-10', '役政司公告', '內政部役政司公告修正替代役役男薪俸基準表（追溯 7/1 生效）', 'n'],
+      ['2026-12-24', '調整截止', '調整截止：12 月計薪週開始前完成替代役補差額重算', 'r'],
+      ['2026-12-25', '勞保局通函', '勞保局逕調通函隨 11 月繳款單寄發（此日前寄出）', 'n'],
+      ['2027-01-01', '新制施行', '施行：最低工資 30,900 元／時薪 205 元、勞保職保勞退分級表、性平法與就保法新制', 'o'],
+      ['2027-01-22', '調整截止', '調整截止：1 月計薪週前完成最低工資與保費扣繳更新', 'r'],
+      ['2027-02-25', '逕調名單', '勞保局逕調名單隨 1 月計費清單寄出（此日前），收到後核對', 'n']
+    ];
+    const evs = {};
+    const addEv = (k, short, text, kind) => { (evs[k] = evs[k] || []).push({ short, text, kind }); };
+    for (const [k, short, text, kind] of EV) {
+      if (kind === 'r') {
+        const [y, m, d] = k.split('-').map(Number), [y2, m2, d2] = prevWork(y, m, d), k2 = key(y2, m2, d2);
+        addEv(k2, short, k2 === k ? text : text + '（原訂 ' + m + '/' + d + ' 遇假日，提前）', kind);
+      } else addEv(k, short, text, kind);
     }
-    const todayLabel = todayN ? '今天 12/' + todayN : '資料更新 2026/12/18';
-    const upcoming = [
-      ['12/01', '衛福部預告修正健保投保金額分級表；財政部公告 116 年度綜所稅免稅額與扣除額不調整', 'n'],
-      ['12/02', '總統公布性別平等工作法、就業保險法修正', 'n'],
-      ['12/03', '勞動部預告性平法與就保法相關子法（含就保投保薪資分級表，上限 50,600 元）', 'n'],
-      ['12/10', '內政部役政司公告修正替代役役男薪俸基準表（追溯 7/1 生效）', 'n'],
-      ['12/24', '調整截止：12 月計薪週開始前完成替代役補差額重算', 'r'],
-      ['12/25', '勞保局逕調通函隨 11 月繳款單寄發（此日前寄出）', 'n'],
-      ['12/27', '12 月計薪週開始（至 12/31）', 'n'],
-      ['01/01', '施行：最低工資 30,900 元／時薪 205 元、勞保職保勞退分級表、性平法與就保法新制', 'o'],
-      ['01/05', '公司付薪日：發放調整後的 12 月補差額', 'n'],
-      ['01/22', '調整截止：1 月計薪週前完成最低工資與保費扣繳更新', 'r']
-    ].map(([d, t, k]) => ({ d, t, style: k === 'r' ? 'color: #B91C1C; font-weight: 500' : k === 'o' ? 'color: #9A3412; font-weight: 500' : '' }));
+    // 公司薪資週期：每月最後一週計薪（最後 5 天），次月 5 日付薪；付薪日遇假日提前
+    for (let i = MIN; i <= MAX + 1; i++) {
+      const y = Math.floor(i / 12), m = i % 12 + 1, last = dim(y, m);
+      if (i <= MAX) {
+        addEv(key(y, m, last - 4), '計薪週', m + ' 月計薪週開始（至 ' + m + '/' + last + '）', 'p');
+        for (let d = last - 3; d <= last; d++) addEv(key(y, m, d), '計薪週', '', 'p');
+      }
+      if (i > MIN) {
+        const pm = (i - 1) % 12 + 1, [py, pmo, pd] = prevWork(y, m, 5);
+        addEv(key(py, pmo, pd), '付薪日', '公司付薪日：發放 ' + pm + ' 月薪資' + (pmo === m && pd === 5 ? '' : '（' + m + '/5 遇假日，提前）'), 'pay');
+      }
+    }
+    const days = [];
+    const first = dow(vY, vM, 1), n = dim(vY, vM);
+    for (let i = 0; i < first; i++) days.push({ n: '', hol: '', hasHol: false, chips: [], style: 'min-height: 84px', numStyle: '' });
+    for (let d = 1; d <= n; d++) {
+      const k = key(vY, vM, d), today = vY === nowY && vM === nowM && d === nowD, off = isOff(vY, vM, d), hol = HOL[k] || '';
+      const chips = (evs[k] || []).slice(0, 2).map((e) => ({ short: e.short,
+        style: 'margin: 4px 3px 0; padding: 2px 3px; border-radius: 4px; font-size: 11px; font-weight: 500; line-height: 1.3; color: #fff; background: ' + (today ? '#7C2D12' : C[e.kind]) }));
+      days.push({ n: d, hol, hasHol: !!hol, chips,
+        numStyle: today ? '' : off ? 'color: #B91C1C; font-weight: 500' : '',
+        holStyle: 'margin: 2px 3px 0; font-size: 11px; line-height: 1.3; ' + (today ? 'color: #fff' : 'color: #B91C1C'),
+        style: 'min-height: 84px; border-radius: 8px; text-align: center; padding: 6px 0 4px; box-sizing: border-box; font-size: 13px; ' + (today ? 'background: #EA580C; color: #fff; font-weight: 700' : hol ? 'background: #FEF2F2; color: #111827' : off ? 'background: #F1F3F6; color: #111827' : 'background: #F8F9FB; color: #111827') });
+    }
+    const todayLabel = '今天 ' + nowM + '/' + nowD;
+    const monthTitle = vY + ' 年 ' + vM + ' 月';
+    const nY = vM === 12 ? vY + 1 : vY, nM = vM === 12 ? 1 : vM + 1;
+    const listTitle = vM + ' 月與 ' + (nY !== vY ? nY + ' 年 ' : '') + nM + ' 月';
+    const upcoming = [];
+    for (const [yy, mm] of [[vY, vM], [nY, nM]]) {
+      for (let d = 1; d <= dim(yy, mm); d++) {
+        const k = key(yy, mm, d), dl = pad(mm) + '/' + pad(d);
+        if (HOL[k]) upcoming.push({ d: dl, t: '放假：' + HOL[k], style: 'color: #B91C1C' });
+        for (const e of evs[k] || []) if (e.text) upcoming.push({ d: dl, t: e.text, style: e.kind === 'r' ? 'color: #B91C1C; font-weight: 500' : e.kind === 'o' ? 'color: #9A3412; font-weight: 500' : '' });
+      }
+    }
+    const navBtn = (on) => 'min-width: 40px; min-height: 36px; padding: 0 10px; border-radius: 8px; border: 1px solid #CBD5E1; background: #fff; font-family: inherit; font-size: 13px; ' + (on ? 'cursor: pointer; color: #111827' : 'cursor: default; color: #CBD5E1');
+    const calNav = {
+      noPrev: ymIdx <= MIN, noNext: ymIdx >= MAX, notNow: ymIdx !== nowIdx,
+      prevStyle: navBtn(ymIdx > MIN), nextStyle: navBtn(ymIdx < MAX),
+      prev: () => { if (ymIdx > MIN) this.setState({ ym: ymIdx - 1 }); },
+      next: () => { if (ymIdx < MAX) this.setState({ ym: ymIdx + 1 }); },
+      goNow: () => this.setState({ ym: nowIdx })
+    };
 
     const labels = ['向研發及產業訓儲替代役專案辦公室確認產訓第二階段是否比照', '重算 12 月企業補差額', '處理 7–11 月已溢發金額（扣回或抵銷，需與役男書面同意）', '更新服務契約薪資附件'];
     const tasks = labels.map((label, i) => ({
@@ -655,7 +733,7 @@ class Component extends DCLogic {
       rrRows: rr.slice(1).map((r) => ({ cells: rr[0].map((_, i) => ({ text: r[i] || '', bold: i === 0 ? '; font-weight: 500' : '' })) })),
       rrGrid: 'display: grid; grid-template-columns: repeat(' + rr[0].length + ', minmax(110px, 1fr)); min-width: ' + Math.max(rr[0].length * 140, 320) + 'px',
       alerts, cur, unread, isAss: curDef.id === 'ass', notAss: curDef.id !== 'ass',
-      days, todayLabel, upcoming, tasks, tabs, cats, billList, noBills: billList.length === 0, hasSel: !!selB, sel, selStages, selActions,
+      days, todayLabel, upcoming, monthTitle, listTitle, calNav, tasks, tabs, cats, billList, noBills: billList.length === 0, hasSel: !!selB, sel, selStages, selActions,
       stageGrid: 'display: grid; grid-template-columns: repeat(' + sel.steps.length + ', minmax(0, 1fr)); gap: 6px',
       groups: ['總覽', '法令追蹤', '設定'].map((name) => ({ name, items: tabs.filter((t) => t.group === name) })),
       isCal: tab === 'cal', isAlert: tab === 'alert', isBills: tab === 'bills', isOwners: tab === 'owners', isWatch: tab === 'watch',
