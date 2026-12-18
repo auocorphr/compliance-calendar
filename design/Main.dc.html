@@ -17,6 +17,26 @@ a{color:#1D4ED8}a:hover{color:#1E3A8A}
 .t th,.t td{border-bottom:1px solid #E3E6EA;padding:10px 12px;font-size:13px;text-align:left;vertical-align:top}
 .t tfoot td,.t tfoot th{border-bottom:0;background:#FFF7ED}
 .t thead th{background:#F8F9FB;color:#4B5563;font-weight:500;font-size:12px}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media (max-width:760px){
+header>div:nth-child(2){display:none!important}
+header{padding:10px 14px!important;gap:10px!important}
+header>div:last-child>span{display:none}
+nav[aria-label]{position:sticky;top:0;z-index:5;flex:1 1 100%!important;max-width:none!important;border-right:0!important;border-bottom:1px solid #E3E6EA;padding:8px 10px!important;overflow-x:auto;-webkit-overflow-scrolling:touch}
+nav[aria-label]>div{flex-direction:row!important;gap:8px!important;width:max-content}
+nav[aria-label]>div>div{flex-direction:row!important;align-items:center;padding:4px!important;gap:2px!important}
+nav[aria-label]>div>div>div:first-child{display:none}
+nav[aria-label] button{min-height:40px!important;padding:6px 10px!important;align-items:center!important;white-space:nowrap}
+nav[aria-label] button>span{flex-direction:row!important}
+nav[aria-label] button>span>span:first-child{font-size:14px!important}
+nav[aria-label] button>span>span:nth-child(2){display:none}
+nav[aria-label] svg{margin-top:0!important;width:18px;height:18px}
+main{padding:12px!important;gap:12px!important}
+main section{padding:14px!important}
+main h1{font-size:19px!important}
+div:has(>nav[aria-label]){align-content:flex-start}
+main div[style*="repeat(5"]{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
 </style>
 </helmet>
 <div style="font-family: 'Noto Sans TC', system-ui, sans-serif; color: #111827; min-height: 100vh; display: flex; flex-direction: column">
@@ -138,7 +158,7 @@ a{color:#1D4ED8}a:hover{color:#1E3A8A}
 <div style="background: #FEF3C7; border-radius: 8px; padding: 10px 14px; font-size: 13px; color: #78350F; line-height: 1.6"><strong>待確認：</strong>新版基準表只列出一般替代役與研發替代役，沒有列出產業訓儲替代役。產訓役男是否比照，請向內政部研發及產業訓儲替代役專案辦公室確認。</div>
 
 <div id="people" style="overflow-x: auto">
-<table class="t" style="width: 100%; min-width: 720px">
+<div class="tw"><table class="t" style="width: 100%; min-width: 720px">
 <thead><tr>
 <th scope="col" style="width: 22%">役男</th>
 <th scope="col" style="width: 13%; text-align: right">約定月薪</th>
@@ -153,7 +173,7 @@ a{color:#1D4ED8}a:hover{color:#1E3A8A}
 <tr><th scope="row" style="font-weight: 500">役男 C<div style="font-weight: 400; color: #6B7280; font-size: 12px">產業訓儲替代役．第二階段．碩士（待確認）</div></th><td style="text-align: right">45,000</td><td style="text-align: right">12,690 → 14,690</td><td style="text-align: right">−2,000</td><td style="text-align: right">9–12 月</td><td style="text-align: right; color: #B45309; font-weight: 700">8,000</td></tr>
 </tbody>
 <tfoot><tr><th scope="row">合計</th><td><br></td><td><br></td><td><br></td><td><br></td><td style="text-align: right; color: #B45309; font-weight: 700">32,000</td></tr></tfoot>
-</table>
+</table></div>
 </div>
 <p style="margin: 0; font-size: 12px; color: #6B7280">薪俸金額取自內政部公告的基準表；役男與約定月薪為模擬資料。</p>
 
@@ -285,7 +305,7 @@ a{color:#1D4ED8}a:hover{color:#1E3A8A}
 <sc-if value="{{isOwners}}" hint-placeholder-val="{{ false }}">
 <section id="owners" style="background: #fff; border: 1px solid #E3E6EA; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 12px">
 <h1 style="margin: 0; font-size: 22px">通知 owner 設定</h1>
-<table class="t" style="width: 100%">
+<div class="tw"><table class="t" style="width: 100%">
 <thead><tr>
 <th scope="col" style="width: 24%">法令類別</th>
 <th scope="col" style="width: 22%">主要 owner</th>
@@ -304,7 +324,7 @@ a{color:#1D4ED8}a:hover{color:#1E3A8A}
 <tr><th scope="row" style="font-weight: 500">兵役與替代役</th><td>人資專員</td><td>薪資承辦</td><td>Email＋行事曆．公告當天</td></tr>
 <tr><th scope="row" style="font-weight: 500">職場平權與申訴</th><td>人資主管</td><td>法務</td><td>Email．三讀與施行前 30 天</td></tr>
 </tbody>
-</table>
+</table></div>
 <div><button type="button" style="min-height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid #CBD5E1; background: #fff; font-size: 14px; font-family: inherit; cursor: pointer">新增規則</button></div>
 </section>
 </sc-if>
@@ -373,7 +393,7 @@ class Component extends DCLogic {
         group, groupStart: i === 0 || tdefs[i - 1][0] !== group,
         groupStyle: 'font-size: 12px; font-weight: 700; color: #6B7280; letter-spacing: 0.05em; padding: 0 12px 4px; ' + (i === 0 ? '' : 'margin-top: 14px; padding-top: 14px; border-top: 1px solid #E3E6EA'),
         label, desc, badge, icon, hasBadge: !!badge, active: on ? 'true' : 'false',
-        pick: () => this.setState({ tab: id }),
+        pick: () => { this.setState({ tab: id }); if (window.innerWidth <= 760) window.scrollTo(0, 0); },
         descStyle: 'font-size: 12px; font-weight: 400; color: ' + (on ? '#E2E8F0' : '#6B7280'),
         badgeStyle: 'font-size: 12px; font-weight: 700; border-radius: 999px; padding: 1px 8px; ' + (on && id !== 'alert' ? 'background: #fff; color: #0F172A' : (id === 'alert' ? 'background: #E11D48; color: #fff' : 'background: #E2E8F0; color: #334155')),
         style: 'display: flex; gap: 10px; align-items: flex-start; min-height: 56px; padding: 10px 12px; border: 0; border-radius: 10px; font-family: inherit; text-align: left; cursor: pointer; ' + (on ? 'background: #0F172A; color: #fff' : 'background: transparent; color: #111827')

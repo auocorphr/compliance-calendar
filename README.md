@@ -22,7 +22,7 @@
 ## 模擬畫面
 `design/Main.dc.html` 是 Claude Design 畫布的原始檔，需要在該畫布中開啟。
 
-`site/index.html` 是可單獨開啟的版本，用瀏覽器直接打開即可。修改原始檔後重新產生：
+`site/index.html` 是可單獨開啟的版本，用瀏覽器直接打開即可，電腦與手機都能看（寬度 760px 以下時，左側選單改為頂部可橫向滑動的頁簽）。線上版：https://claude.ai/artifact/Q7U8GkWiY8ZHkDLCVbixab修改原始檔後重新產生：
 
 ```
 python3 tools/build-site.py design/Main.dc.html site/index.html
