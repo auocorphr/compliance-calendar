@@ -1,0 +1,22 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Secrets（爬蟲或通知用的金鑰不要進版控）
+.env
+.env.*
+!.env.example
+
+# Dependencies / build output（之後加入程式碼時用）
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+dist/
+build/
+
+# 爬取資料暫存
+data/raw/
+*.log
