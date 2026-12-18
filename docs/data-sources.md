@@ -18,6 +18,7 @@
 | 公共政策網路參與平臺 | join.gov.tw | 全部 | 法規預告與評論期限 | 每週 |
 | 財政部 | www.mof.gov.tw | 稅務與扣繳 | 薪資扣繳、免稅額與扣除額 | 每週 |
 | 內政部役政司 | dca.moi.gov.tw、rdss.moi.gov.tw | 兵役與替代役 | 替代役薪俸基準表、研發替代役公告 | 每日 |
+| 行政院人事行政總處 | www.dgpa.gov.tw | 全部（行事曆） | 政府行政機關辦公日曆表（放假日、補假），每年 5–6 月公告次年 | 每月 |
 
 ## 已使用的官方文件
 - 修正替代役役男薪俸基準表（115/7/1 生效）：https://dca.moi.gov.tw/chaspx/News_Detail.aspx?web=49&id=15536
@@ -35,3 +36,5 @@
 - 職安法新制 7/1 施行（職安署）：https://www.osha.gov.tw/48110/48417/48419/207590/post
 - 勞工退休金條例施行細則修正（勞動部 115/7/15）：https://www.mol.gov.tw/1607/1632/1633/95515/post
 - 116 年度綜所稅免稅額等不調整（財政部 115/12/1）：https://www.mof.gov.tw/singlehtml/384fb3077bb349ea973e7fc6f13b6974?cntId=96d53b8c8d8b4d16954e5d2ffb460107
+- 115 年政府行政機關辦公日曆表 CSV（人事行政總處，政府資料開放平臺 dataset 14718）：https://data.gov.tw/dataset/14718
+- 116 年政府行政機關辦公日曆表（人事行政總處）：https://www.dgpa.gov.tw/information?uid=83&pid=13114
