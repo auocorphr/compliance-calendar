@@ -25,6 +25,8 @@
 
 `site/index.html` 是可單獨開啟的版本，用瀏覽器直接打開即可，電腦與手機都能看（寬度 760px 以下時，左側選單改為頂部可橫向滑動的頁簽）。線上版：https://auocorphr.github.io/compliance-calendar/ （每次 `site/` 有變更並合併到 main，GitHub Actions 會自動重新部署）。
 
+網站右上角有「?」（使用引導，第一次開啟會自動出現，關閉後不再自動出現）和太陽圖示（切換夜間模式，會記住選擇）。這兩個功能寫在 `tools/build-site.py` 裡。
+
 修改原始檔後重新產生：
 
 ```
