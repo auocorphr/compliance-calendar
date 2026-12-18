@@ -21,3 +21,9 @@
 
 ## 模擬畫面
 `design/Main.dc.html` 是 Claude Design 畫布的原始檔，需要在該畫布中開啟。
+
+`site/index.html` 是可單獨開啟的版本，用瀏覽器直接打開即可。修改原始檔後重新產生：
+
+```
+python3 tools/build-site.py design/Main.dc.html site/index.html
+```
