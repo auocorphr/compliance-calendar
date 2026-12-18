@@ -24,7 +24,7 @@ webhook 網址等同鑰匙，請只存在 GitHub secret，不要貼到其他地�
 
 ## 調整通知對象（手機可用）
 1. 開 https://github.com/auocorphr/compliance-calendar/issues/new?template=notify-owner.yml
-2. 選法令分類，只填要改的欄位（owner、副本、Teams 標註信箱、頻道代號），留空的維持原設定，填 `-` 代表清空。
+2. 選法令分類，只填要改的欄位（owner、owner 信箱、副本、副本信箱、頻道代號），留空的維持原設定，填 `-` 代表清空。
 3. 按 **Create**（Submit new issue）。約 1 分鐘後表單下方會回覆改了什麼，並自動關閉。
 
 只有 repo 管理者送出的表單會生效。信箱格式不對時不會修改，會回覆原因。
@@ -36,13 +36,18 @@ webhook 網址等同鑰匙，請只存在 GitHub secret，不要貼到其他地�
 
 `channel` 留空的分類發到預設頻道 `TEAMS_WEBHOOK_URL`。
 
-## 標註 owner（選用）
-在 `config/notify.json` 該分類的 `mention` 填 owner 的公司信箱（Teams 登入帳號），卡片會 @ 標註此人，他會收到 Teams 通知。
+## 標註 owner 與副本（選用）
+填了信箱的人會在卡片上被 @，並收到 Teams 通知。卡片分兩行：「owner：@某人」和「副本：@某人、@某人」。
+
+- `owner_email`：owner 的公司信箱（Teams 登入帳號）。
+- `cc_email`：副本的信箱，多人用逗號分開，順序要和 `cc` 的名字一致；人數對不上時，卡片改用信箱帳號當名字。
+
+沒填信箱的只會顯示名字，不會 @。
 
 ## 檔案
 | 檔案 | 用途 |
 |---|---|
-| `config/notify.json` | 分類 → owner、副本、標註、頻道；計薪週設定 |
+| `config/notify.json` | 分類 → owner、副本、各自信箱、頻道；計薪週設定 |
 | `data/alerts.json` | 法令異動清單（爬蟲寫入，也可手動新增） |
 | `data/notified.json` | 已發送紀錄，由 Actions 自動更新 |
 | `tools/notify_teams.py` | 產生並發送卡片；`--dry-run` 只印出卡片 |

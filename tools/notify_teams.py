@@ -19,6 +19,7 @@ import calendar
 import datetime as dt
 import json
 import os
+import re
 import sys
 import urllib.request
 
@@ -72,10 +73,30 @@ def fmt(d):
     return f"{d.year}/{d.month}/{d.day}（{'一二三四五六日'[d.weekday()]}）"
 
 
+NAME_SPLIT = re.compile(r"\s*[、,，;；]\s*")
+MAIL_SPLIT = re.compile(r"[、,，;；\s]+")
+
+
+def people(names, emails):
+    """把名字和信箱配對成 (顯示文字, 標註實體清單)。沒有信箱就只顯示名字。"""
+    names = [n for n in NAME_SPLIT.split(names or "") if n]
+    emails = [e for e in MAIL_SPLIT.split(emails or "") if e]
+    if not emails:
+        return "、".join(names), []
+    if len(names) != len(emails):
+        names = [e.split("@")[0] for e in emails]
+    shown, ents = [], []
+    for n, e in zip(names, emails):
+        shown.append(f"<at>{n}</at>")
+        ents.append({"type": "mention", "text": f"<at>{n}</at>",
+                     "mentioned": {"id": e, "name": n}})
+    return "、".join(shown), ents
+
+
 def build_card(alert, cat, deadline, calc, today):
-    owner = cat.get("owner", "未指定")
-    mention = cat.get("mention", "").strip()
-    owner_text = f"<at>{owner}</at>" if mention else owner
+    owner_text, owner_ents = people(cat.get("owner", "未指定"),
+                                    cat.get("owner_email", cat.get("mention", "")))
+    cc_text, cc_ents = people(cat.get("cc", ""), cat.get("cc_email", ""))
     days = (deadline - today).days
     facts = [
         {"title": "分類", "value": alert.get("category", "未分類")},
@@ -84,8 +105,6 @@ def build_card(alert, cat, deadline, calc, today):
         {"title": "主管機關", "value": alert.get("agency", "")},
         {"title": "公告日", "value": alert.get("published", "")},
         {"title": "生效日", "value": alert.get("effective", "")},
-        {"title": "owner", "value": owner_text},
-        {"title": "副本", "value": cat.get("cc", "")},
     ]
     facts = [f for f in facts if f["value"]]
     due = f"調整截止：{fmt(deadline)}，還有 {days} 天"
@@ -103,6 +122,9 @@ def build_card(alert, cat, deadline, calc, today):
              "weight": "Bolder", "wrap": True},
             {"type": "TextBlock", "text": due, "color": "Attention" if days <= 7 else "Warning",
              "weight": "Bolder", "wrap": True},
+            {"type": "TextBlock", "text": f"**owner**：{owner_text}", "wrap": True},
+            {"type": "TextBlock", "text": f"**副本**：{cc_text or '無'}", "wrap": True,
+             "spacing": "None"},
             {"type": "FactSet", "facts": facts},
             {"type": "TextBlock", "text": alert.get("summary", ""), "wrap": True},
         ],
@@ -111,11 +133,13 @@ def build_card(alert, cat, deadline, calc, today):
             {"type": "Action.OpenUrl", "title": "法遵行事曆", "url": SITE},
         ],
     }
-    if mention:
-        card["msteams"]["entities"] = [{
-            "type": "mention", "text": f"<at>{owner}</at>",
-            "mentioned": {"id": mention, "name": owner},
-        }]
+    ents, seen = [], set()
+    for e in owner_ents + cc_ents:
+        if e["text"] not in seen:
+            seen.add(e["text"])
+            ents.append(e)
+    if ents:
+        card["msteams"]["entities"] = ents
     return card
 
 

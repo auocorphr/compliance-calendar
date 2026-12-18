@@ -11,8 +11,11 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CFG = os.path.join(ROOT, "config", "notify.json")
-FIELDS = {"法令分類": "category", "主要 owner": "owner", "副本": "cc",
-          "Teams 標註信箱": "mention", "頻道代號": "channel"}
+FIELDS = {"法令分類": "category", "主要 owner": "owner", "owner 信箱": "owner_email",
+          "副本": "cc", "副本信箱": "cc_email", "頻道代號": "channel",
+          "Teams 標註信箱": "owner_email"}  # 舊表單欄位
+LABELS = {"owner": "owner", "owner_email": "owner 信箱", "cc": "副本",
+          "cc_email": "副本信箱", "channel": "頻道代號"}
 EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 
@@ -39,14 +42,20 @@ def main():
     changes = []
     for k, v in form.items():
         v = "" if v == "-" else v
-        if k == "mention" and v and not EMAIL.match(v):
-            sys.exit(f"Teams 標註信箱格式不對：{v}")
+        if k == "owner_email" and v and not EMAIL.match(v):
+            sys.exit(f"owner 信箱格式不對：{v}")
+        if k == "cc_email" and v:
+            mails = [m for m in re.split(r"[、,，;；\s]+", v) if m]
+            bad = [m for m in mails if not EMAIL.match(m)]
+            if bad:
+                sys.exit(f"副本信箱格式不對：{'、'.join(bad)}")
+            v = ", ".join(mails)
         if k == "owner" and not v:
             sys.exit("主要 owner 不能清空")
         old = entry.get(k, "")
         if old != v:
             entry[k] = v
-            changes.append(f"- {k}：{old or '（空）'} → {v or '（空）'}")
+            changes.append(f"- {LABELS.get(k, k)}：{old or '（空）'} → {v or '（空）'}")
     if not changes:
         print(f"「{cat}」沒有變更")
         return
