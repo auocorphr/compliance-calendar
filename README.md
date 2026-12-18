@@ -3,7 +3,8 @@
 以行事曆為核心的人資法遵平台。依使用者設定的需求，定期爬取**政府網站**（*.gov.tw）上的法令公告與立法進度。當法規異動需要調整薪資或福利時，提醒對應的 owner，並排入公司的薪資週期。
 
 ## 目前進度
-- [x] 互動模擬畫面（第一個情境：替代役薪俸調整）：`design/`
+- [x] 網站畫面：`design/`
+- [x] 近六個月（2026/6–12）真實法令異動，全部來自政府網站（2026-12-18 人工整理）
 - [ ] 爬蟲與資料模型
 - [ ] 行事曆訂閱（.ics）
 - [x] Teams 通知：每日檢查，依分類通知 owner（設定方式見 [docs/teams-setup.md](docs/teams-setup.md)）
@@ -19,7 +20,7 @@
 
 詳細需求見 [docs/requirements.md](docs/requirements.md)，資料來源見 [docs/data-sources.md](docs/data-sources.md)。
 
-## 模擬畫面
+## 網站畫面
 `design/Main.dc.html` 是 Claude Design 畫布的原始檔，需要在該畫布中開啟。
 
 `site/index.html` 是可單獨開啟的版本，用瀏覽器直接打開即可，電腦與手機都能看（寬度 760px 以下時，左側選單改為頂部可橫向滑動的頁簽）。線上版：https://auocorphr.github.io/compliance-calendar/ （每次 `site/` 有變更並合併到 main，GitHub Actions 會自動重新部署）。

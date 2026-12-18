@@ -23,3 +23,15 @@
 - 修正替代役役男薪俸基準表（115/7/1 生效）：https://dca.moi.gov.tw/chaspx/News_Detail.aspx?web=49&id=15536
 - 基準表 PDF：https://dca.moi.gov.tw/userfiles/Files/news1_49_15536.pdf
 - 研發替代役舊版薪俸標準：https://rdss.moi.gov.tw/MND_NCA/downloadSysFileAction.do?fileID=2451
+- 最低工資 116/1/1 起 30,900 元／205 元（勞動部 115/9/24）：https://www.mol.gov.tw/1607/1632/1633/99195/
+- 勞保、職保、勞退分級表逕調說明（勞動部 115/11/27）：https://www.mol.gov.tw/1607/1632/1633/101409/post
+- 勞保投保薪資分級表（115/11/17 令）：https://www.bli.gov.tw/Files/26684 ；職保：https://www.bli.gov.tw/Files/26685
+- 健保投保金額分級表預告（衛福部 115/12/1，行政院公報）：https://gazette.nat.gov.tw/EG_FileManager/eguploadpub/eg032222/ch08/type3/gov70/num34/Eg.pdf
+- 性別平等工作法修正公布（115/12/2）：https://law.moj.gov.tw/News/NewsDetail.aspx?msgid=200813 ；新制 Q&A：https://www.mol.gov.tw/1607/28162/28166/90735/100097/post
+- 就業保險法修正公布（總統府公報 115/12/2）：https://www.president.gov.tw/Page/294/50467
+- 性平法、就保法子法預告（勞動部 115/12/3）：https://www.mol.gov.tw/1607/1632/1633/102456/post
+- 行政院 115/11/19 宣布 116 年元旦上路：https://www.ey.gov.tw/Page/9277F759E41CCD91/719d0cf2-564f-4894-a0fd-31e12081cbe7
+- 勞工作業環境監測實施辦法修正（職安署 115/6/12）：https://www.osha.gov.tw/48110/48417/48419/204647/post
+- 職安法新制 7/1 施行（職安署）：https://www.osha.gov.tw/48110/48417/48419/207590/post
+- 勞工退休金條例施行細則修正（勞動部 115/7/15）：https://www.mol.gov.tw/1607/1632/1633/95515/post
+- 116 年度綜所稅免稅額等不調整（財政部 115/12/1）：https://www.mof.gov.tw/singlehtml/384fb3077bb349ea973e7fc6f13b6974?cntId=96d53b8c8d8b4d16954e5d2ffb460107

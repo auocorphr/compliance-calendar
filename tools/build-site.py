@@ -42,14 +42,14 @@ out=f'''<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>法遵行事曆 模擬畫面</title>
-<meta name="claude:search" content="法遵行事曆的互動模擬畫面，以替代役薪俸調整為第一個情境。左側選單分成總覽、法令追蹤、設定三區，可切換行事曆、法令異動提醒、法案立法追蹤、通知對象與爬取監控需求頁面；手機上選單改為頂部可橫向滑動的頁簽。類似人資法遵提醒儀表板。">
+<title>法遵行事曆</title>
+<meta name="claude:search" content="法遵行事曆：整理近六個月勞工權益相關的官方法令異動（最低工資、勞健保分級表、性平法新制、替代役薪俸等）。左側選單分成總覽、法令追蹤、設定三區，可切換行事曆、法令異動提醒、法案立法追蹤、通知對象與爬取監控需求頁面；手機上選單改為頂部可橫向滑動的頁簽。類似人資法遵提醒儀表板。">
 {helmet.strip()}
 </head>
 <body>
 <template id="tpl">{body}</template>
 <div id="app"></div>
-<p style="margin:0;padding:12px 24px;font:12px 'Noto Sans TC',system-ui,sans-serif;color:#6B7280;background:#F4F5F7">模擬畫面：示意法案與役男資料為模擬資料。</p>
+<p style="margin:0;padding:12px 24px;font:12px 'Noto Sans TC',system-ui,sans-serif;color:#6B7280;background:#F4F5F7">資料整理自政府官方網站（勞動部、勞保局、職安署、衛福部、財政部、內政部役政司、全國法規資料庫、總統府公報），最後更新 2026/12/18。每則均附官方連結。</p>
 <script>{runtime}</script>
 </body>
 </html>
