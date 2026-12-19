@@ -63,3 +63,9 @@ webhook 網址等同鑰匙，請只存在 GitHub secret，不要貼到其他地�
 | `.github/workflows/notify-teams.yml` | 每日排程與手動測試 |
 
 截止日目前只扣除週末，未扣國定假日。
+
+## 只發特定分類、強制推播
+
+- `config/notify.json` 的 `only_categories.categories` 填分類名稱（例如 `["兵役與替代役"]`），Teams 就只發這些分類的通知與施行前提醒；其他分類先略過、不記錄，改回 `[]` 後會補發。
+- `force_send.dates` 填日期（台北時間），當天 08:00 的排程不論有無新的法規更新，都會強制推播一次目前追蹤中的法令，同一天只發一次。
+- GitHub 排程常會晚幾分鐘到半小時才執行，08:00 是排定時間，不是準確送達時間。
