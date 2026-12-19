@@ -5,6 +5,11 @@
     "calc_week_days": 7,
     "pay_day": 5
   },
+  "reminder": {
+    "_說明": "施行日前 days_before 天內，每週 weekday（0=週一）推一次施行前提醒卡片。",
+    "weekday": 0,
+    "days_before": 30
+  },
   "categories": {
     "工資與薪酬": {
       "owner": "人資主管",

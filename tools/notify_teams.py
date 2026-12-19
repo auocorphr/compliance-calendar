@@ -96,7 +96,7 @@ def people(names, emails):
     return (f"{role}（{text}）" if role else text), ents
 
 
-def build_card(alert, cat, deadline, calc, today):
+def build_card(alert, cat, deadline, calc, today, kicker="法令異動通知"):
     owner_text, owner_ents = people(cat.get("owner", "未指定"),
                                     cat.get("owner_email", cat.get("mention", "")))
     cc_text, cc_ents = people(cat.get("cc", ""), cat.get("cc_email", ""))
@@ -119,7 +119,7 @@ def build_card(alert, cat, deadline, calc, today):
         "version": "1.4",
         "msteams": {"width": "Full"},
         "body": [
-            {"type": "TextBlock", "text": "法令異動通知", "size": "Small",
+            {"type": "TextBlock", "text": kicker, "size": "Small",
              "weight": "Bolder", "color": "Accent"},
             {"type": "TextBlock", "text": alert["title"], "size": "Large",
              "weight": "Bolder", "wrap": True},
@@ -175,6 +175,7 @@ def main():
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--test", action="store_true")
     ap.add_argument("--today", help="指定今天日期 YYYY-MM-DD（測試用）")
+    ap.add_argument("--remind", action="store_true", help="不論星期幾，都發施行前提醒")
     a = ap.parse_args()
 
     today = dt.date.fromisoformat(a.today) if a.today else dt.datetime.now(TZ).date()
@@ -218,6 +219,33 @@ def main():
                      "deadline": dl.isoformat()}
         count += 1
         print(f"已通知：{al['title']}（{al.get('stage', '')}）→ {cat.get('owner')}")
+
+    # 施行前提醒：施行日前 days_before 天內，每週固定一天（預設週一）提醒一次
+    rcfg = cfg.get("reminder", {})
+    weekday, before = rcfg.get("weekday", 0), rcfg.get("days_before", 30)
+    if a.remind or today.weekday() == weekday:
+        for al in alerts:
+            if not al.get("effective"):
+                continue
+            eff = dt.date.fromisoformat(al["effective"])
+            left = (eff - today).days
+            if not 0 < left <= before:
+                continue
+            key = f"remind|{al['id']}|{today.isoformat()}"
+            if key in sent:
+                continue
+            cat = cats.get(al.get("category"), {"owner": "未指定（請在 config/notify.json 補上分類）"})
+            dl, calc = adjust_deadline(al, today, payroll)
+            card = build_card(al, cat, dl, calc, today,
+                              kicker=f"施行前提醒：{fmt(eff)} 施行，還有 {left} 天")
+            if a.dry_run:
+                print(json.dumps(envelope(card), ensure_ascii=False, indent=2))
+                continue
+            post(webhook_for(cat, hooks, default), card)
+            sent[key] = {"at": dt.datetime.now(TZ).isoformat(timespec="seconds")}
+            count += 1
+            print(f"施行前提醒：{al['title']}（還有 {left} 天）→ {cat.get('owner')}")
+
     if not a.dry_run:
         save("data/notified.json", state)
     print(f"共發送 {count} 則")
