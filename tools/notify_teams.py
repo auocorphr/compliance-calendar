@@ -13,6 +13,11 @@
   python3 tools/notify_teams.py              發送新的異動
   python3 tools/notify_teams.py --dry-run    只印出卡片，不發送、不記錄
   python3 tools/notify_teams.py --test       發一張測試卡片到預設頻道
+  python3 tools/notify_teams.py --force      不論有無新異動，都推播一次（強制推播）
+
+config/notify.json：
+  only_categories.categories  有填就只發這些分類（其他分類略過、不記錄，移除後會補發）
+  force_send.dates            這些日期（台北時間）的排程會強制推播一次
 """
 import argparse
 import calendar
@@ -176,6 +181,7 @@ def main():
     ap.add_argument("--test", action="store_true")
     ap.add_argument("--today", help="指定今天日期 YYYY-MM-DD（測試用）")
     ap.add_argument("--remind", action="store_true", help="不論星期幾，都發施行前提醒")
+    ap.add_argument("--force", action="store_true", help="不論有無新異動，都強制推播一次")
     a = ap.parse_args()
 
     today = dt.date.fromisoformat(a.today) if a.today else dt.datetime.now(TZ).date()
@@ -201,6 +207,11 @@ def main():
         return
 
     alerts = load("data/alerts.json")["alerts"]
+    only = [c for c in cfg.get("only_categories", {}).get("categories", []) if c]
+    if only:
+        skipped = [al for al in alerts if al.get("category") not in only]
+        alerts = [al for al in alerts if al.get("category") in only]
+        print(f"只發 {'、'.join(only)}，略過其他分類 {len(skipped)} 則")
     state = load("data/notified.json")
     sent = state.setdefault("sent", {})
     count = 0
@@ -245,6 +256,40 @@ def main():
             sent[key] = {"at": dt.datetime.now(TZ).isoformat(timespec="seconds")}
             count += 1
             print(f"施行前提醒：{al['title']}（還有 {left} 天）→ {cat.get('owner')}")
+
+    # 強制推播：指定日期（或 --force）不論有無新異動都發一次，同一天只發一次
+    force_dates = cfg.get("force_send", {}).get("dates", [])
+    if a.force or today.isoformat() in force_dates:
+        fkey = f"force|{today.isoformat()}"
+        if a.force or fkey not in sent:
+            note = "本次有新的法規更新（見上方卡片）" if count else "本次沒有新的法規更新"
+            kicker = f"強制推播｜{note}，以下為目前追蹤中的法令"
+            scope = "、".join(only) if only else "全部分類"
+            if not alerts:
+                cards = [(build_card({
+                    "title": f"目前沒有追蹤中的法令（{scope}）",
+                    "category": scope, "stage": "強制推播",
+                    "summary": "這是排定的強制推播。看得到這張，代表排程通知運作正常。",
+                    "source": SITE}, {"owner": "（強制推播）"},
+                    *adjust_deadline({}, today, payroll), today, kicker=f"強制推播｜{note}"),
+                    default)]
+            else:
+                cards = []
+                for al in alerts:
+                    cat = cats.get(al.get("category"), {"owner": "未指定"})
+                    dl, calc = adjust_deadline(al, today, payroll)
+                    cards.append((build_card(al, cat, dl, calc, today, kicker=kicker),
+                                  webhook_for(cat, hooks, default)))
+            for card, url in cards:
+                if a.dry_run:
+                    print(json.dumps(envelope(card), ensure_ascii=False, indent=2))
+                    continue
+                post(url, card)
+                count += 1
+            if not a.dry_run:
+                sent[fkey] = {"at": dt.datetime.now(TZ).isoformat(timespec="seconds"),
+                              "cards": len(cards)}
+                print(f"強制推播：發送 {len(cards)} 張（{scope}）")
 
     if not a.dry_run:
         save("data/notified.json", state)
