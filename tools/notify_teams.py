@@ -83,14 +83,17 @@ def people(names, emails):
     emails = [e for e in MAIL_SPLIT.split(emails or "") if e]
     if not emails:
         return "、".join(names), []
+    role = ""
     if len(names) != len(emails):
+        role = "、".join(names)  # 例如一個窗口名稱對多個信箱：保留窗口名稱，後面逐一 @
         names = [e.split("@")[0] for e in emails]
     shown, ents = [], []
     for n, e in zip(names, emails):
         shown.append(f"<at>{n}</at>")
         ents.append({"type": "mention", "text": f"<at>{n}</at>",
                      "mentioned": {"id": e, "name": n}})
-    return "、".join(shown), ents
+    text = "、".join(shown)
+    return (f"{role}（{text}）" if role else text), ents
 
 
 def build_card(alert, cat, deadline, calc, today):
