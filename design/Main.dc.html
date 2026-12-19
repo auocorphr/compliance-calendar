@@ -93,7 +93,7 @@ main div[style*="repeat(5"]{grid-template-columns:repeat(2,minmax(0,1fr))!import
 <strong style="font-size: 14px">用 Google、Outlook 或 Apple 行事曆訂閱</strong>
 <div style="display: flex; flex-wrap: wrap; gap: 8px">
 <label style="display: flex; gap: 6px; align-items: center; min-height: 32px"><input type="radio" name="feed" checked="{{ true }}">全部法令事件</label>
-<label style="display: flex; gap: 6px; align-items: center; min-height: 32px"><input type="radio" name="feed">只看我負責的（人資專員）</label>
+<label style="display: flex; gap: 6px; align-items: center; min-height: 32px"><input type="radio" name="feed">只看我負責的</label>
 <label style="display: flex; gap: 6px; align-items: center; min-height: 32px"><input type="radio" name="feed">只看薪資類</label>
 </div>
 <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
@@ -165,7 +165,7 @@ main div[style*="repeat(5"]{grid-template-columns:repeat(2,minmax(0,1fr))!import
 <span style="display: flex; gap: 6px; align-items: center"><span style="color: #6B7280">優先度</span><span style="background: #EA580C; color: #fff; padding: 3px 10px; border-radius: 4px; font-weight: 700">高</span></span>
 <span style="display: flex; gap: 6px; align-items: center"><span style="color: #6B7280">分類</span><span style="border: 1px solid #A5B4FC; color: #3730A3; padding: 2px 10px; border-radius: 999px">兵役與替代役</span></span>
 <span style="display: flex; gap: 6px; align-items: center"><span style="color: #6B7280">影響範圍</span><span style="border: 1px solid #CBD5E1; color: #334155; padding: 2px 10px; border-radius: 999px">替代役第二階段</span></span>
-<span style="display: flex; gap: 6px; align-items: center"><span style="color: #6B7280">owner</span><span style="color: #111827; font-weight: 500">人資專員</span></span>
+<span style="display: flex; gap: 6px; align-items: center"><span style="color: #6B7280">owner</span><span style="color: #111827; font-weight: 500">{{assOwner}}</span></span>
 <span style="display: flex; gap: 6px; align-items: center; margin-left: auto"><span style="color: #6B7280">來源</span><a href="https://dca.moi.gov.tw/chaspx/News_Detail.aspx?web=49&amp;id=15536">內政部役政司 2026/12/10</a></span>
 </div>
 </div>
@@ -347,7 +347,7 @@ main div[style*="repeat(5"]{grid-template-columns:repeat(2,minmax(0,1fr))!import
 <div><div style="color: #6B7280; font-size: 12px">監控網站</div>只限政府網站：內政部役政司（dca.moi.gov.tw）、研發替代役系統（rdss.moi.gov.tw）、勞動部、全國法規資料庫、立法院、行政院公報</div>
 <div><div style="color: #6B7280; font-size: 12px">關鍵字</div>替代役、加給、薪俸、研發替代役、產業訓儲、第二階段</div>
 <div><div style="color: #6B7280; font-size: 12px">回溯範圍</div>至少 3 年（首次建立時補爬 2024 年起的公告）</div>
-<div><div style="color: #6B7280; font-size: 12px">頻率與 owner</div>每日 08:00．通知人資專員（副本：薪資承辦）</div>
+<div><div style="color: #6B7280; font-size: 12px">頻率與 owner</div>每日 08:00．通知{{assOwner}}（副本：{{assCc}}）</div>
 </div>
 </section>
 <section id="sources" style="background: #fff; border: 1px solid #E3E6EA; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 12px">
@@ -471,14 +471,23 @@ class Component extends DCLogic {
     return rows;
   }
   renderVals() {
-    const rr = this.state.rr || [['法令類別', '主要 owner', '副本', '通知方式與時點'],
-      ['工資與薪酬', '人資主管', '財務長', 'Teams＋行事曆．每個立法階段變動時'], ['工時與假勤', '人資專員', '各部門主管', 'Teams＋行事曆．三讀與施行前 30 天'],
-      ['社會保險', '薪資承辦', '人資主管', '行事曆．公告當天與生效前 7 天'], ['退休與年金', '薪資承辦', '財務長', '行事曆．公告當天與生效前 7 天'],
-      ['稅務與扣繳', '財務承辦', '薪資承辦', 'Teams＋行事曆．公告當天'], ['福利與獎酬', '人資主管', '福委會', 'Teams．三讀與公布時'],
-      ['職業安全衛生', '職安主管', '廠務主管', 'Teams＋行事曆．公告當天'], ['招募與特定人員進用', '招募負責人', '人資主管', 'Teams．公布時'],
-      ['兵役與替代役', '人資專員', '薪資承辦', 'Teams＋行事曆．公告當天'], ['職場平權與申訴', '人資主管', '法務', 'Teams．三讀與施行前 30 天']];
+    // 預設值與 site/rr.csv 相同；網站上會讀 rr.csv 的最新內容
+    const rr = this.state.rr || [['法令類別', '主要 owner', '重要關係人', '通知與提醒方式'],
+      ['工資與薪酬', '招募承辦窗口', '計薪承辦窗口', 'Teams＋行事曆．每個立法階段變動時'],
+      ['工時與假勤', '假勤承辦窗口', '直屬主管', 'Teams＋行事曆．三讀與施行前 30 天'],
+      ['社會保險', '保險承辦窗口', '直屬主管', '行事曆．公告當天與生效前 7 天'],
+      ['退休與年金', '計薪承辦窗口', '直屬主管', '行事曆．公告當天與生效前 7天'],
+      ['稅務與扣繳', '計薪承辦窗口', '直屬主管', 'Teams＋行事曆．公告當天'],
+      ['福利與獎酬', '計薪承辦窗口', '直屬主管', 'Teams．三讀與公布時'],
+      ['職業安全衛生', '報到承辦窗口', '直屬主管', 'Teams＋行事曆．公告當天'],
+      ['招募與特定人員進用', '招募承辦窗口', '人資主管', 'Teams．公布時'],
+      ['兵役與替代役', '招募承辦窗口', '計薪承辦窗口', 'Teams＋行事曆．公告當天'],
+      ['職場平權與申訴', '員工關係承辦窗口', '直屬主管', 'Teams．三讀與施行前 30 天']];
     // 資料整理自政府官方網站，最後更新 2026/12/18。來源見各則 sources / src。
     const OWNER = { '工資與薪酬': '人資主管', '工時與假勤': '人資專員', '社會保險': '薪資承辦', '退休與年金': '薪資承辦', '稅務與扣繳': '財務承辦', '福利與獎酬': '人資主管', '職業安全衛生': '職安主管', '招募與特定人員進用': '招募負責人', '兵役與替代役': '人資專員', '職場平權與申訴': '人資主管' };
+    // 卡片上的 owner 跟權責分工表（site/rr.csv）的「主要 owner」欄同步
+    const ownerCol = Math.max(1, rr[0].findIndex((h) => /owner/i.test(h)));
+    rr.slice(1).forEach((r) => { if (r[0] && r[ownerCol]) OWNER[r[0]] = r[ownerCol]; });
     const SRC = {
       dca: { label: '內政部役政司 115/12/10', url: 'https://dca.moi.gov.tw/chaspx/News_Detail.aspx?web=49&id=15536' },
       wage: { label: '勞動部 115/9/24 最低工資審議會', url: 'https://www.mol.gov.tw/1607/1632/1633/99195/' },
@@ -660,7 +669,9 @@ class Component extends DCLogic {
       ['法令追蹤', 'alert', '法令異動提醒', '已公布、需要調整', unread ? String(unread) : '', 'M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21h4'],
       ['法令追蹤', 'bills', '法案立法追蹤', '一讀到三讀、公布、施行', String(bills.length), 'M4 4h12l4 4v12H4zM8 12h8M8 16h5'],
       ['設定', 'owners', '通知對象設定', '各類法令由誰負責', '', 'M16 19v-1a4 4 0 0 0-8 0v1M12 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6'],
-      ['設定', 'watch', '爬取監控需求', '要追蹤的網站與關鍵字', '', 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14M20 20l-4-4']
+      ['設定', 'watch', '爬取監控需求', '要追蹤的網站與關鍵字', '', 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14M20 20l-4-4'],
+      ['設定', 'https://github.com/auocorphr/compliance-calendar/edit/main/site/rr.csv', '編輯權責分工表 ↗', '到 GitHub 修改 R&R 表（site/rr.csv）', '', 'M14 4h6v6M20 4l-9 9M18 14v6H4V6h6'],
+      ['設定', 'https://github.com/auocorphr/compliance-calendar/issues/new?template=notify-owner.yml', '修改 Teams 通知對象 ↗', '到 GitHub 填表，約 1 分鐘生效', '', 'M14 4h6v6M20 4l-9 9M18 14v6H4V6h6']
     ];
     const tabs = tdefs.map(([group, id, label, desc, badge, icon], i) => {
       const on = tab === id;
@@ -668,7 +679,7 @@ class Component extends DCLogic {
         group, groupStart: i === 0 || tdefs[i - 1][0] !== group,
         groupStyle: 'font-size: 12px; font-weight: 700; color: #6B7280; letter-spacing: 0.05em; padding: 0 12px 4px; ' + (i === 0 ? '' : 'margin-top: 14px; padding-top: 14px; border-top: 1px solid #E3E6EA'),
         label, desc, badge, icon, hasBadge: !!badge, active: on ? 'true' : 'false',
-        pick: () => { this.setState({ tab: id }); if (window.innerWidth <= 760) window.scrollTo(0, 0); },
+        pick: () => { if (/^https:/.test(id)) { window.open(id, '_blank', 'noopener'); return; } this.setState({ tab: id }); if (window.innerWidth <= 760) window.scrollTo(0, 0); },
         descStyle: 'font-size: 12px; font-weight: 400; color: ' + (on ? '#E2E8F0' : '#6B7280'),
         badgeStyle: 'font-size: 12px; font-weight: 700; border-radius: 999px; padding: 1px 8px; ' + (on && id !== 'alert' ? 'background: #fff; color: #0F172A' : (id === 'alert' ? 'background: #E11D48; color: #fff' : 'background: #E2E8F0; color: #334155')),
         style: 'display: flex; gap: 10px; align-items: flex-start; min-height: 56px; padding: 10px 12px; border: 0; border-radius: 10px; font-family: inherit; text-align: left; cursor: pointer; ' + (on ? 'background: #0F172A; color: #fff' : 'background: transparent; color: #111827')
@@ -729,6 +740,7 @@ class Component extends DCLogic {
       todo: curDef.todo.map((t) => ({ text: t })) });
     const created = this.state.created;
     return {
+      assOwner: OWNER['兵役與替代役'], assCc: ((rr.find((r) => r[0] === '兵役與替代役') || [])[ownerCol === 1 ? 2 : 1]) || '—',
       rrHead: rr[0].map((t) => ({ text: t })),
       rrRows: rr.slice(1).map((r) => ({ cells: rr[0].map((_, i) => ({ text: r[i] || '', bold: i === 0 ? '; font-weight: 500' : '' })) })),
       rrGrid: 'display: grid; grid-template-columns: repeat(' + rr[0].length + ', minmax(110px, 1fr)); min-width: ' + Math.max(rr[0].length * 140, 320) + 'px',
@@ -743,7 +755,7 @@ class Component extends DCLogic {
       showSub: this.state.sub, toggleSub: () => this.setState({ sub: !this.state.sub }),
       doneCount: this.state.done.filter(Boolean).length,
       createTask: () => this.setState({ created: !created }),
-      taskBtnLabel: created ? '已建立：指派給人資專員，期限 12/24' : '建立調薪任務',
+      taskBtnLabel: created ? '已建立：指派給' + OWNER['兵役與替代役'] + '，期限 12/24' : '建立調薪任務',
       taskBtnStyle: 'min-height: 44px; border-radius: 8px; border: 0; font-size: 14px; font-weight: 700; font-family: inherit; cursor: pointer; ' + (created ? 'background: #ECFDF5; color: #047857' : 'background: #EA580C; color: #fff')
     };
   }
