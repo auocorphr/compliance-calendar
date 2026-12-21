@@ -27,6 +27,8 @@
 
 網站右上角有「?」（使用引導，第一次開啟會自動出現，關閉後不再自動出現）和太陽圖示（切換夜間模式，會記住選擇）。這兩個功能寫在 `tools/build-site.py` 裡。
 
+網站 icon 與分享預覽圖（貼連結到 LINE、iMessage、Teams 時顯示的卡片）放在 `site/assets/`，標籤也寫在 `tools/build-site.py` 的 `<head>`。改了 `site/assets/icon.svg` 或預覽圖文字後，執行 `node tools/make-share-images.js` 重新產生 PNG。
+
 修改原始檔後重新產生：
 
 ```
