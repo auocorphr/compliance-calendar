@@ -12,6 +12,10 @@ on:
         description: "只發一張測試卡片"
         type: boolean
         default: true
+      force:
+        description: "強制推播一次目前追蹤中的法令（不論有無新異動）"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -43,7 +47,7 @@ jobs:
 
       - name: 發送新的法令異動
         if: steps.check.outputs.skip != 'true' && !(github.event_name == 'workflow_dispatch' && inputs.test)
-        run: python3 tools/notify_teams.py
+        run: python3 tools/notify_teams.py ${{ (github.event_name == 'workflow_dispatch' && inputs.force) && '--force' || '' }}
 
       - name: 記錄已通知
         if: steps.check.outputs.skip != 'true'
