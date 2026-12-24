@@ -16,7 +16,7 @@
 | 行政院公報資訊網 | gazette.nat.gov.tw | 全部 | 法規命令發布、草案預告 | 每日 |
 | 總統府公報 | www.president.gov.tw | 全部 | 法律公布日（計算施行日） | 每日 |
 | 公共政策網路參與平臺 | join.gov.tw | 全部 | 法規預告與評論期限 | 每週 |
-| 財政部 | www.mof.gov.tw | 稅務與扣繳 | 薪資扣繳、免稅額與扣除額 | 每週 |
+| 財政部（含稅務入口網、法規系統、各地區國稅局） | www.mof.gov.tw、www.etax.nat.gov.tw、law-out.mof.gov.tw、www.ntbt.gov.tw | 稅務與扣繳、福利與獎酬、工資與薪酬、兵役與替代役 | 薪資扣繳、免稅額與扣除額、薪資福利免稅規定 | 每週 |
 | 內政部役政司 | dca.moi.gov.tw、rdss.moi.gov.tw | 兵役與替代役 | 替代役薪俸基準表、研發替代役公告 | 每日 |
 | 行政院人事行政總處 | www.dgpa.gov.tw | 全部（行事曆） | 政府行政機關辦公日曆表（放假日、補假），每年 5–6 月公告次年 | 每月 |
 
@@ -38,3 +38,12 @@
 - 116 年度綜所稅免稅額等不調整（財政部 115/12/1）：https://www.mof.gov.tw/singlehtml/384fb3077bb349ea973e7fc6f13b6974?cntId=96d53b8c8d8b4d16954e5d2ffb460107
 - 115 年政府行政機關辦公日曆表 CSV（人事行政總處，政府資料開放平臺 dataset 14718）：https://data.gov.tw/dataset/14718
 - 116 年政府行政機關辦公日曆表（人事行政總處）：https://www.dgpa.gov.tw/information?uid=83&pid=13114
+
+### 薪資福利課稅與免稅規定（2026-12-24 查證）
+- 替代役薪俸課稅與免稅：薪額、專業加給要課稅，管理加給、主副食費免稅：https://dca.moi.gov.tw/chaspx/Faq_Detail.aspx?web=85&id=13563 ；https://rdss.moi.gov.tw/MND_NCA/systemFAQQueryAction.do?queryType=21
+- 員工伙食費每月 3,000 元以內免計入薪資所得：https://law-out.mof.gov.tw/LawContent.aspx?id=FL006027
+- 加班費在勞基法標準內免稅：平日每月 46 小時：https://www.etax.nat.gov.tw/etwmain/tax-info/understanding/tax-q-and-a/national/individual-income-tax/taxation-scope/which-income/7jOz7Dr ；https://law-out.mof.gov.tw/LawContent.aspx?id=GL005369 ；https://law-out.mof.gov.tw/LawContent.aspx?id=FL005935
+- 團體保險每人每月 2,000 元以內免計入薪資所得：https://www.etax.nat.gov.tw/etwmain/tax-info/understanding/tax-q-and-a/national/profit-seeking-enterprise-income-tax/operating-expense-calculation/Ye1Z8OE ；https://law-out.mof.gov.tw/LawContent.aspx?id=FL006027
+- 國內出差膳雜費：主管每日 700 元、其他員工 600 元以內免計入薪資：https://www.etax.nat.gov.tw/etwmain/tax-info/understanding/tax-q-and-a/national/profit-seeking-enterprise-income-tax/operating-expense-calculation/vKzovqZ ；https://law-out.mof.gov.tw/LawContent.aspx?id=FL006027 ；https://law-out.mof.gov.tw/LawContent.aspx?id=FL005935
+- 職福會補助免扣繳、列為其他所得；全員可參加的旅遊免計所得：https://www.etax.nat.gov.tw/etwmain/tax-info/understanding/tax-q-and-a/national/individual-income-tax/taxation-scope/which-income/QNQG3Op ；https://www.ntbt.gov.tw/singlehtml/41ae3594197f4f69b47753ce08188516?cntId=0aec77b008c4479fbed9b9fda59803bf
+- 勞工自願提繳退休金：每月工資 6% 以內不計入薪資所得：https://law-out.mof.gov.tw/LawContent.aspx?id=GL005555 ；https://law-out.mof.gov.tw/LawContent.aspx?id=FL005935

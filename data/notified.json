@@ -47,6 +47,34 @@
     "force|2026-12-23": {
       "at": "2026-12-23T08:29:51+08:00",
       "cards": 1
+    },
+    "mof-tax-substitute-service|現行規定": {
+      "at": null,
+      "note": "2026-12-24 補登長期適用的現行規定，不發卡片"
+    },
+    "mof-tax-meal|現行規定": {
+      "at": null,
+      "note": "2026-12-24 補登長期適用的現行規定，不發卡片"
+    },
+    "mof-tax-overtime|現行規定": {
+      "at": null,
+      "note": "2026-12-24 補登長期適用的現行規定，不發卡片"
+    },
+    "mof-tax-group-insurance|現行規定": {
+      "at": null,
+      "note": "2026-12-24 補登長期適用的現行規定，不發卡片"
+    },
+    "mof-tax-travel|現行規定": {
+      "at": null,
+      "note": "2026-12-24 補登長期適用的現行規定，不發卡片"
+    },
+    "mof-tax-welfare|現行規定": {
+      "at": null,
+      "note": "2026-12-24 補登長期適用的現行規定，不發卡片"
+    },
+    "mof-tax-voluntary-pension|現行規定": {
+      "at": null,
+      "note": "2026-12-24 補登長期適用的現行規定，不發卡片"
     }
   }
 }
