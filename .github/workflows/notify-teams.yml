@@ -28,6 +28,10 @@ on:
           - 招募與特定人員進用
           - 兵役與替代役
           - 職場平權與申訴
+      mention:
+        description: "測試卡片實際 @ owner 與副本（對方會收到 Teams 通知）"
+        type: boolean
+        default: false
       force:
         description: "強制推播一次目前追蹤中的法令（不論有無新異動）"
         type: boolean
@@ -56,6 +60,17 @@ jobs:
       TEAMS_WEBHOOK_MILITARY: ${{ secrets.TEAMS_WEBHOOK_MILITARY }}   # 兵役與替代役
       TEAMS_WEBHOOK_EQUALITY: ${{ secrets.TEAMS_WEBHOOK_EQUALITY }}   # 職場平權與申訴
       TEAMS_WEBHOOK_URL: ${{ secrets.TEAMS_WEBHOOK_URL }}   # 兵役與替代役沒設專屬 secret 時沿用
+      # 要 @ 的信箱，名稱對應 config/notify.json 的 emails_secret 欄位
+      TEAMS_EMAILS_WAGE: ${{ secrets.TEAMS_EMAILS_WAGE }}
+      TEAMS_EMAILS_LEAVE: ${{ secrets.TEAMS_EMAILS_LEAVE }}
+      TEAMS_EMAILS_INSURANCE: ${{ secrets.TEAMS_EMAILS_INSURANCE }}
+      TEAMS_EMAILS_PENSION: ${{ secrets.TEAMS_EMAILS_PENSION }}
+      TEAMS_EMAILS_TAX: ${{ secrets.TEAMS_EMAILS_TAX }}
+      TEAMS_EMAILS_BENEFIT: ${{ secrets.TEAMS_EMAILS_BENEFIT }}
+      TEAMS_EMAILS_SAFETY: ${{ secrets.TEAMS_EMAILS_SAFETY }}
+      TEAMS_EMAILS_HIRING: ${{ secrets.TEAMS_EMAILS_HIRING }}
+      TEAMS_EMAILS_MILITARY: ${{ secrets.TEAMS_EMAILS_MILITARY }}
+      TEAMS_EMAILS_EQUALITY: ${{ secrets.TEAMS_EMAILS_EQUALITY }}
     steps:
       - uses: actions/checkout@v4
 
@@ -63,12 +78,14 @@ jobs:
         if: github.event_name == 'workflow_dispatch' && inputs.test
         env:
           CATEGORY: ${{ inputs.category }}
+          MENTION: ${{ inputs.mention }}
         run: |
-          if [ "$CATEGORY" = "全部已設定的分類" ] || [ -z "$CATEGORY" ]; then
-            python3 tools/notify_teams.py --test
-          else
-            python3 tools/notify_teams.py --test --category "$CATEGORY"
+          args=(--test)
+          if [ -n "$CATEGORY" ] && [ "$CATEGORY" != "全部已設定的分類" ]; then
+            args+=(--category "$CATEGORY")
           fi
+          if [ "$MENTION" = "true" ]; then args+=(--mention); fi
+          python3 tools/notify_teams.py "${args[@]}"
 
       - name: 發送新的法令異動
         if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.test) }}

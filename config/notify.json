@@ -1,5 +1,5 @@
 {
-  "_說明": "每個法令分類對應一位 owner 與副本。owner_email、cc_email 填公司信箱（Teams 登入帳號）時，卡片會 @ 標註；副本多人時 cc 用頓號、cc_email 用分號分開，順序要一致。留空就只寫名字。secret 是該分類 Teams webhook 的 GitHub secret 名稱（網址本身只放 GitHub secret，不要寫在這裡）；沒設定的分類先不發送，fallback_secret 是沒設定時改用的 secret。",
+  "_說明": "每個法令分類對應一位 owner 與副本。副本多人用頓號分開。這個檔案是公開的，不要寫信箱：要在卡片上 @ 標註的信箱，放在 emails_secret 所指的 GitHub secret。secret 是該分類 Teams webhook 的 GitHub secret 名稱（網址本身只放 GitHub secret，不要寫在這裡）；沒設定的分類先不發送，fallback_secret 是沒設定時改用的 secret。",
   "payroll": {
     "_說明": "每月最後 7 天為計薪週，次月 5 日付薪。調整截止日 = 計薪週前一個工作日。",
     "calc_week_days": 7,
@@ -21,74 +21,64 @@
   "categories": {
     "工資與薪酬": {
       "owner": "人資主管",
-      "owner_email": "",
       "cc": "財務長",
-      "cc_email": "",
-      "secret": "TEAMS_WEBHOOK_WAGE"
+      "secret": "TEAMS_WEBHOOK_WAGE",
+      "emails_secret": "TEAMS_EMAILS_WAGE"
     },
     "工時與假勤": {
       "owner": "人資專員",
-      "owner_email": "",
       "cc": "各部門主管",
-      "cc_email": "",
-      "secret": "TEAMS_WEBHOOK_LEAVE"
+      "secret": "TEAMS_WEBHOOK_LEAVE",
+      "emails_secret": "TEAMS_EMAILS_LEAVE"
     },
     "社會保險": {
       "owner": "薪資承辦",
-      "owner_email": "",
       "cc": "人資主管",
-      "cc_email": "",
-      "secret": "TEAMS_WEBHOOK_INSURANCE"
+      "secret": "TEAMS_WEBHOOK_INSURANCE",
+      "emails_secret": "TEAMS_EMAILS_INSURANCE"
     },
     "退休與年金": {
       "owner": "薪資承辦",
-      "owner_email": "",
       "cc": "財務長",
-      "cc_email": "",
-      "secret": "TEAMS_WEBHOOK_PENSION"
+      "secret": "TEAMS_WEBHOOK_PENSION",
+      "emails_secret": "TEAMS_EMAILS_PENSION"
     },
     "稅務與扣繳": {
       "owner": "財務承辦",
-      "owner_email": "",
       "cc": "薪資承辦",
-      "cc_email": "",
-      "secret": "TEAMS_WEBHOOK_TAX"
+      "secret": "TEAMS_WEBHOOK_TAX",
+      "emails_secret": "TEAMS_EMAILS_TAX"
     },
     "福利與獎酬": {
       "owner": "人資主管",
-      "owner_email": "",
       "cc": "福委會",
-      "cc_email": "",
-      "secret": "TEAMS_WEBHOOK_BENEFIT"
+      "secret": "TEAMS_WEBHOOK_BENEFIT",
+      "emails_secret": "TEAMS_EMAILS_BENEFIT"
     },
     "職業安全衛生": {
       "owner": "職安主管",
-      "owner_email": "",
       "cc": "廠務主管",
-      "cc_email": "",
-      "secret": "TEAMS_WEBHOOK_SAFETY"
+      "secret": "TEAMS_WEBHOOK_SAFETY",
+      "emails_secret": "TEAMS_EMAILS_SAFETY"
     },
     "招募與特定人員進用": {
       "owner": "招募負責人",
-      "owner_email": "",
       "cc": "人資主管",
-      "cc_email": "",
-      "secret": "TEAMS_WEBHOOK_HIRING"
+      "secret": "TEAMS_WEBHOOK_HIRING",
+      "emails_secret": "TEAMS_EMAILS_HIRING"
     },
     "兵役與替代役": {
       "owner": "招募承辦窗口",
-      "owner_email": "Eva.EL.Lin@auo.com; Aaron.Shen@auomsc.com",
       "cc": "Pillars薪資承辦窗口",
-      "cc_email": "Sandy.Chi@auo.com; Jenna.Wang@auo.com",
       "secret": "TEAMS_WEBHOOK_MILITARY",
+      "emails_secret": "TEAMS_EMAILS_MILITARY",
       "fallback_secret": "TEAMS_WEBHOOK_URL"
     },
     "職場平權與申訴": {
       "owner": "人資主管",
-      "owner_email": "",
       "cc": "法務",
-      "cc_email": "",
-      "secret": "TEAMS_WEBHOOK_EQUALITY"
+      "secret": "TEAMS_WEBHOOK_EQUALITY",
+      "emails_secret": "TEAMS_EMAILS_EQUALITY"
     }
   }
 }

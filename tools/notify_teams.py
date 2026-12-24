@@ -10,12 +10,17 @@
 
 環境變數：每個分類一個 webhook 網址，名稱寫在 config 各分類的 secret
 （例如 TEAMS_WEBHOOK_WAGE）；沒設時改用 fallback_secret（目前只有兵役與替代役有）。
+要 @ 的信箱也從環境變數讀（config 的 emails_secret，例如 TEAMS_EMAILS_WAGE），格式：
+  owner: a@example.com; b@example.com
+  副本: c@example.com
+執行紀錄是公開的，任何訊息都不要印出信箱或網址。
 
 用法：
   python3 tools/notify_teams.py              發送新的異動
   python3 tools/notify_teams.py --dry-run    只印出卡片，不發送、不記錄
   python3 tools/notify_teams.py --test       發測試卡片到每個已設定 webhook 的頻道
   python3 tools/notify_teams.py --test --category 社會保險   只測一個分類
+  python3 tools/notify_teams.py --test --mention             測試卡片實際 @ owner 與副本
   python3 tools/notify_teams.py --force      不論有無新異動，都推播一次（強制推播）
 
 config/notify.json：
@@ -84,6 +89,8 @@ def fmt(d):
 
 NAME_SPLIT = re.compile(r"\s*[、,，;；]\s*")
 MAIL_SPLIT = re.compile(r"[、,，;；\s]+")
+EMAIL = re.compile(r"[^@\s<>]+@[^@\s<>]+\.[^@\s<>]+")
+EMAIL_LINE = re.compile(r"(owner|副本|cc)\s*[:：](.*)", re.I)
 
 
 def people(names, emails):
@@ -199,6 +206,36 @@ def try_post(url, card, label):
     return False
 
 
+def parse_emails(text):
+    """解析信箱 secret，回傳 {"owner_email": ..., "cc_email": ...}；格式不對時丟 ValueError。"""
+    out = {}
+    for line in filter(None, (x.strip() for x in text.splitlines())):
+        m = EMAIL_LINE.fullmatch(line)
+        if not m:
+            raise ValueError("每行要以「owner:」或「副本:」開頭")
+        # 也接受 Outlook 收件人的「名字 <信箱>」
+        parts = [p.strip() for p in re.split(r"[;；,，、]+", m.group(2)) if p.strip()]
+        found = [re.sub(r".*<([^<>]+)>", r"\1", p).strip() for p in parts]
+        if not all(EMAIL.fullmatch(e) for e in found):
+            raise ValueError("有信箱格式不對")
+        out["owner_email" if m.group(1).lower() == "owner" else "cc_email"] = "; ".join(found)
+    return out
+
+
+def with_emails(cats):
+    """把 secret 裡的信箱合進各分類設定。沒設或格式不對時，卡片只寫名字、不 @。"""
+    out = {}
+    for name, c in cats.items():
+        var = c.get("emails_secret", "")
+        try:
+            found = parse_emails(os.environ.get(var, ""))
+        except ValueError as e:
+            print(f"::error::{var} 格式不對（{e}），「{name}」的卡片先不 @ 標註")
+            found = {}
+        out[name] = {**c, **found}
+    return out
+
+
 def load_hooks(cats):
     """分類 → webhook 網址，只含有設定的分類。"""
     hooks = {}
@@ -225,15 +262,17 @@ def group_by_channel(names, hooks):
 
 
 def write_summary(cats, hooks):
-    """在 Actions 執行結果頁列出各分類有沒有設定 webhook（不含網址）。"""
+    """在 Actions 執行結果頁列出各分類有沒有設定 webhook 與信箱（不含內容）。"""
     path = os.environ.get("GITHUB_STEP_SUMMARY")
     if not path:
         return
-    rows = ["| 分類 | Secret 名稱 | 狀態 |", "|---|---|---|"]
+    rows = ["| 分類 | Webhook secret | 狀態 | 信箱 secret | 狀態 |", "|---|---|---|---|---|"]
     for name, c in cats.items():
         own = os.environ.get(c.get("secret", ""), "").strip()
         status = "未設定" if name not in hooks else "已設定" if own else f"沿用 {c['fallback_secret']}"
-        rows.append(f"| {name} | `{c.get('secret', '')}` | {status} |")
+        mails = "已設定" if c.get("owner_email") or c.get("cc_email") else "未設定（不 @）"
+        rows.append(f"| {name} | `{c.get('secret', '')}` | {status} "
+                    f"| `{c.get('emails_secret', '')}` | {mails} |")
     with open(path, "a", encoding="utf-8") as f:
         f.write("\n".join(rows) + "\n")
 
@@ -282,7 +321,7 @@ class Sender:
                 rec["categories"] += group
 
 
-def send_tests(cats, hooks, today, payroll, only, dry_run):
+def send_tests(cats, hooks, today, payroll, only, mention, dry_run):
     names = [only] if only else list(cats)
     if only and only not in hooks:
         sys.exit(f"「{only}」還沒有設定 webhook，請新增 secret {cats[only].get('secret')}")
@@ -294,7 +333,8 @@ def send_tests(cats, hooks, today, payroll, only, dry_run):
             "title": "測試通知：Teams 連線成功",
             "categories": group, "stage": "測試",
             "summary": f"這是一張測試卡片。看得到這張，代表「{label}」的法令通知會發到這個頻道。",
-            "source": SITE}, [{"owner": "（測試）"}], dl, calc, today)
+            "source": SITE}, [cats[n] for n in group] if mention else [{"owner": "（測試）"}],
+            dl, calc, today)
         if dry_run:
             print(f"--- 發到：{label}")
             print(json.dumps(envelope(card), ensure_ascii=False, indent=2))
@@ -311,6 +351,7 @@ def main():
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--test", action="store_true")
     ap.add_argument("--category", help="搭配 --test，只測這個分類")
+    ap.add_argument("--mention", action="store_true", help="搭配 --test，實際 @ owner 與副本")
     ap.add_argument("--today", help="指定今天日期 YYYY-MM-DD（測試用）")
     ap.add_argument("--remind", action="store_true", help="不論星期幾，都發施行前提醒")
     ap.add_argument("--force", action="store_true", help="不論有無新異動，都強制推播一次")
@@ -318,7 +359,7 @@ def main():
 
     today = dt.date.fromisoformat(a.today) if a.today else dt.datetime.now(TZ).date()
     cfg = load("config/notify.json")
-    cats, payroll = cfg["categories"], cfg.get("payroll", {})
+    cats, payroll = with_emails(cfg["categories"]), cfg.get("payroll", {})
     if a.category and a.category not in cats:
         sys.exit(f"找不到分類「{a.category}」")
     if a.dry_run:  # 不需要真的 webhook；每個分類當成各自的頻道
@@ -331,7 +372,7 @@ def main():
             return
 
     if a.test:
-        send_tests(cats, hooks, today, payroll, a.category, a.dry_run)
+        send_tests(cats, hooks, today, payroll, a.category, a.mention, a.dry_run)
         return
 
     alerts = load("data/alerts.json")["alerts"]
