@@ -5,14 +5,22 @@
 依 config/notify.json 的分類決定 owner、副本與頻道，並算出調整截止日
 （每月最後一週計薪，截止日為計薪週前一個工作日）。已發送的記在 data/notified.json。
 
-環境變數：
-  TEAMS_WEBHOOK_URL  預設頻道的 webhook 網址（必要，除非 --dry-run）
-  TEAMS_WEBHOOKS     選用，JSON：{"頻道鍵": "webhook 網址", ...}，對應 config 的 channel
+一則異動可以屬於多個分類（categories 清單；沒有就用 category）。每個分類各發到自己的
+頻道，兩個分類用同一個 webhook 時只發一張。沒設 webhook 的分類先略過、不記錄，設好後補發。
+
+環境變數：每個分類一個 webhook 網址，名稱寫在 config 各分類的 secret
+（例如 TEAMS_WEBHOOK_WAGE）；沒設時改用 fallback_secret（目前只有兵役與替代役有）。
+要 @ 的信箱也從環境變數讀（config 的 emails_secret，例如 TEAMS_EMAILS_WAGE），格式：
+  owner: a@example.com; b@example.com
+  副本: c@example.com
+執行紀錄是公開的，任何訊息都不要印出信箱或網址。
 
 用法：
   python3 tools/notify_teams.py              發送新的異動
   python3 tools/notify_teams.py --dry-run    只印出卡片，不發送、不記錄
-  python3 tools/notify_teams.py --test       發一張測試卡片到預設頻道
+  python3 tools/notify_teams.py --test       發測試卡片到每個已設定 webhook 的頻道
+  python3 tools/notify_teams.py --test --category 社會保險   只測一個分類
+  python3 tools/notify_teams.py --test --mention             測試卡片實際 @ owner 與副本
   python3 tools/notify_teams.py --force      不論有無新異動，都推播一次（強制推播）
 
 config/notify.json：
@@ -26,6 +34,7 @@ import json
 import os
 import re
 import sys
+import urllib.error
 import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -80,6 +89,8 @@ def fmt(d):
 
 NAME_SPLIT = re.compile(r"\s*[、,，;；]\s*")
 MAIL_SPLIT = re.compile(r"[、,，;；\s]+")
+EMAIL = re.compile(r"[^@\s<>]+@[^@\s<>]+\.[^@\s<>]+")
+EMAIL_LINE = re.compile(r"(owner|副本|cc)\s*[:：](.*)", re.I)
 
 
 def people(names, emails):
@@ -101,13 +112,29 @@ def people(names, emails):
     return (f"{role}（{text}）" if role else text), ents
 
 
-def build_card(alert, cat, deadline, calc, today, kicker="法令異動通知"):
-    owner_text, owner_ents = people(cat.get("owner", "未指定"),
-                                    cat.get("owner_email", cat.get("mention", "")))
-    cc_text, cc_ents = people(cat.get("cc", ""), cat.get("cc_email", ""))
+def people_of(cats, role, default=""):
+    """合併多個分類的 owner（或 cc），重複的只列一次。"""
+    texts, ents = [], []
+    for c in cats:
+        text, found = people(c.get(role) or default, c.get(f"{role}_email", ""))
+        if text and text not in texts:
+            texts.append(text)
+            ents += found
+    return "、".join(texts), ents
+
+
+def categories_of(alert):
+    """這則異動的所有分類；第一個是主分類。"""
+    names = alert.get("categories") or [alert.get("category") or "未分類"]
+    return list(dict.fromkeys(names))
+
+
+def build_card(alert, cats, deadline, calc, today, kicker="法令異動通知"):
+    owner_text, owner_ents = people_of(cats, "owner", "未指定")
+    cc_text, cc_ents = people_of(cats, "cc")
     days = (deadline - today).days
     facts = [
-        {"title": "分類", "value": alert.get("category", "未分類")},
+        {"title": "分類", "value": "、".join(categories_of(alert))},
         {"title": "階段", "value": alert.get("stage", "")},
         {"title": "影響範圍", "value": alert.get("scope", "")},
         {"title": "主管機關", "value": alert.get("agency", "")},
@@ -166,19 +193,165 @@ def post(url, card):
             raise RuntimeError(f"Teams 回應 {r.status}")
 
 
-def webhook_for(cat, hooks, default):
-    key = cat.get("channel", "").strip()
-    if key:
-        if key in hooks:
-            return hooks[key]
-        print(f"警告：TEAMS_WEBHOOKS 沒有「{key}」，改發到預設頻道", file=sys.stderr)
-    return default
+def try_post(url, card, label):
+    """發送一張卡片，回傳是否成功。一個頻道失敗不影響其他頻道，也不印出網址。"""
+    try:
+        post(url, card)
+        return True
+    except urllib.error.HTTPError as e:
+        reason = f"Teams 回應 {e.code}"
+    except (OSError, RuntimeError) as e:
+        reason = type(e).__name__
+    print(f"::error::發送失敗（{label}）：{reason}，請檢查該分類的 webhook")
+    return False
+
+
+def parse_emails(text):
+    """解析信箱 secret，回傳 {"owner_email": ..., "cc_email": ...}；格式不對時丟 ValueError。"""
+    out = {}
+    for line in filter(None, (x.strip() for x in text.splitlines())):
+        m = EMAIL_LINE.fullmatch(line)
+        if not m:
+            raise ValueError("每行要以「owner:」或「副本:」開頭")
+        # 也接受 Outlook 收件人的「名字 <信箱>」
+        parts = [p.strip() for p in re.split(r"[;；,，、]+", m.group(2)) if p.strip()]
+        found = [re.sub(r".*<([^<>]+)>", r"\1", p).strip() for p in parts]
+        if not all(EMAIL.fullmatch(e) for e in found):
+            raise ValueError("有信箱格式不對")
+        out["owner_email" if m.group(1).lower() == "owner" else "cc_email"] = "; ".join(found)
+    return out
+
+
+def with_emails(cats):
+    """把 secret 裡的信箱合進各分類設定。沒設或格式不對時，卡片只寫名字、不 @。"""
+    out = {}
+    for name, c in cats.items():
+        var = c.get("emails_secret", "")
+        try:
+            found = parse_emails(os.environ.get(var, ""))
+        except ValueError as e:
+            print(f"::error::{var} 格式不對（{e}），「{name}」的卡片先不 @ 標註")
+            found = {}
+        out[name] = {**c, **found}
+    return out
+
+
+def load_hooks(cats):
+    """分類 → webhook 網址，只含有設定的分類。"""
+    hooks = {}
+    for name, c in cats.items():
+        for var in (c.get("secret"), c.get("fallback_secret")):
+            url = os.environ.get(var, "").strip() if var else ""
+            if not url:
+                continue
+            if url.startswith("https://"):
+                hooks[name] = url
+            else:
+                print(f"::error::{var} 不是 https:// 開頭的網址，「{name}」先不發送")
+            break
+    return hooks
+
+
+def group_by_channel(names, hooks):
+    """把分類依 webhook 分組，同一頻道只出現一次：[(網址, [分類, ...]), ...]"""
+    groups = {}
+    for n in names:
+        if n in hooks:
+            groups.setdefault(hooks[n], []).append(n)
+    return list(groups.items())
+
+
+def write_summary(cats, hooks):
+    """在 Actions 執行結果頁列出各分類有沒有設定 webhook 與信箱（不含內容）。"""
+    path = os.environ.get("GITHUB_STEP_SUMMARY")
+    if not path:
+        return
+    rows = ["| 分類 | Webhook secret | 狀態 | 信箱 secret | 狀態 |", "|---|---|---|---|---|"]
+    for name, c in cats.items():
+        own = os.environ.get(c.get("secret", ""), "").strip()
+        status = "未設定" if name not in hooks else "已設定" if own else f"沿用 {c['fallback_secret']}"
+        mails = "已設定" if c.get("owner_email") or c.get("cc_email") else "未設定（不 @）"
+        rows.append(f"| {name} | `{c.get('secret', '')}` | {status} "
+                    f"| `{c.get('emails_secret', '')}` | {mails} |")
+    with open(path, "a", encoding="utf-8") as f:
+        f.write("\n".join(rows) + "\n")
+
+
+class Sender:
+    def __init__(self, cats, hooks, allowed, sent, today, payroll, dry_run):
+        self.cats, self.hooks, self.allowed = cats, hooks, allowed
+        self.sent, self.today, self.payroll = sent, today, payroll
+        self.dry_run = dry_run
+        self.count = self.failed = 0
+
+    def deliver(self, url, card, label):
+        if self.dry_run:
+            print(f"--- 發到：{label}")
+            print(json.dumps(envelope(card), ensure_ascii=False, indent=2))
+            return True
+        ok = try_post(url, card, label)
+        self.count += ok
+        self.failed += not ok
+        return ok
+
+    def send(self, alert, kicker, key=None):
+        """發到這則異動各分類的頻道。有 key 就記錄已發的分類，之後不重複發。"""
+        names = [n for n in categories_of(alert) if n in self.allowed]
+        record = self.sent.get(key) if key else None
+        if record is not None:
+            if "categories" not in record:  # 分頻道之前的紀錄，視為全部發過
+                return
+            done = record["categories"]
+            used = {self.hooks.get(n) for n in done}
+            names = [n for n in names if n not in done and self.hooks.get(n) not in used]
+        missing = [n for n in names if n not in self.hooks]
+        if missing:
+            print(f"略過（未設定 webhook）：{alert['title']} → {'、'.join(missing)}")
+        dl, calc = adjust_deadline(alert, self.today, self.payroll)
+        for url, group in group_by_channel(names, self.hooks):
+            label = "、".join(group)
+            card = build_card(alert, [self.cats[n] for n in group], dl, calc, self.today, kicker)
+            if not self.deliver(url, card, label) or self.dry_run:
+                continue
+            print(f"已發送：{alert['title']}（{alert.get('stage', '')}）→ {label}")
+            if key:
+                rec = self.sent.setdefault(key, {"categories": []})
+                rec["at"] = dt.datetime.now(TZ).isoformat(timespec="seconds")
+                rec["deadline"] = dl.isoformat()
+                rec["categories"] += group
+
+
+def send_tests(cats, hooks, today, payroll, only, mention, dry_run):
+    names = [only] if only else list(cats)
+    if only and only not in hooks:
+        sys.exit(f"「{only}」還沒有設定 webhook，請新增 secret {cats[only].get('secret')}")
+    dl, calc = adjust_deadline({}, today, payroll)
+    failed = 0
+    for url, group in group_by_channel(names, hooks):
+        label = "、".join(group)
+        card = build_card({
+            "title": "測試通知：Teams 連線成功",
+            "categories": group, "stage": "測試",
+            "summary": f"這是一張測試卡片。看得到這張，代表「{label}」的法令通知會發到這個頻道。",
+            "source": SITE}, [cats[n] for n in group] if mention else [{"owner": "（測試）"}],
+            dl, calc, today)
+        if dry_run:
+            print(f"--- 發到：{label}")
+            print(json.dumps(envelope(card), ensure_ascii=False, indent=2))
+        elif try_post(url, card, label):
+            print(f"已發送測試卡片 → {label}")
+        else:
+            failed += 1
+    if failed:
+        sys.exit(f"{failed} 個頻道發送失敗")
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--test", action="store_true")
+    ap.add_argument("--category", help="搭配 --test，只測這個分類")
+    ap.add_argument("--mention", action="store_true", help="搭配 --test，實際 @ owner 與副本")
     ap.add_argument("--today", help="指定今天日期 YYYY-MM-DD（測試用）")
     ap.add_argument("--remind", action="store_true", help="不論星期幾，都發施行前提醒")
     ap.add_argument("--force", action="store_true", help="不論有無新異動，都強制推播一次")
@@ -186,50 +359,37 @@ def main():
 
     today = dt.date.fromisoformat(a.today) if a.today else dt.datetime.now(TZ).date()
     cfg = load("config/notify.json")
-    cats, payroll = cfg["categories"], cfg.get("payroll", {})
-    default = os.environ.get("TEAMS_WEBHOOK_URL", "").strip()
-    hooks = json.loads(os.environ.get("TEAMS_WEBHOOKS", "").strip() or "{}")
-    if not default and not a.dry_run:
-        sys.exit("沒有設定 TEAMS_WEBHOOK_URL。請在 GitHub repo 的 Settings → Secrets and variables → Actions 新增。")
+    cats, payroll = with_emails(cfg["categories"]), cfg.get("payroll", {})
+    if a.category and a.category not in cats:
+        sys.exit(f"找不到分類「{a.category}」")
+    if a.dry_run:  # 不需要真的 webhook；每個分類當成各自的頻道
+        hooks = {n: f"dry-run:{n}" for n in cats}
+    else:
+        hooks = load_hooks(cats)
+        write_summary(cats, hooks)
+        if not hooks:
+            print("::warning::還沒有設定任何分類的 webhook，略過通知。設定方式見 docs/teams-setup.md")
+            return
 
     if a.test:
-        dl, calc = adjust_deadline({}, today, payroll)
-        card = build_card({
-            "title": "測試通知：Teams 連線成功",
-            "category": "測試", "stage": "測試",
-            "summary": "這是一張測試卡片。看得到這張，代表 GitHub 每日檢查已經能發通知到這個頻道。",
-            "source": SITE}, {"owner": "（測試）"}, dl, calc, today)
-        if a.dry_run:
-            print(json.dumps(envelope(card), ensure_ascii=False, indent=2))
-        else:
-            post(default, card)
-            print("已發送測試卡片")
+        send_tests(cats, hooks, today, payroll, a.category, a.mention, a.dry_run)
         return
 
     alerts = load("data/alerts.json")["alerts"]
+    for name in dict.fromkeys(n for al in alerts for n in categories_of(al) if n not in cats):
+        print(f"::warning::config/notify.json 沒有分類「{name}」，無法發送")
     only = [c for c in cfg.get("only_categories", {}).get("categories", []) if c]
+    allowed = [n for n in cats if not only or n in only]
     if only:
-        skipped = [al for al in alerts if al.get("category") not in only]
-        alerts = [al for al in alerts if al.get("category") in only]
-        print(f"只發 {'、'.join(only)}，略過其他分類 {len(skipped)} 則")
+        total = len(alerts)
+        alerts = [al for al in alerts if set(categories_of(al)) & set(only)]
+        print(f"只發 {'、'.join(only)}，略過其他分類 {total - len(alerts)} 則")
     state = load("data/notified.json")
     sent = state.setdefault("sent", {})
-    count = 0
+    sender = Sender(cats, hooks, allowed, sent, today, payroll, a.dry_run)
+
     for al in alerts:
-        key = f"{al['id']}|{al.get('stage', '')}"
-        if key in sent:
-            continue
-        cat = cats.get(al.get("category"), {"owner": "未指定（請在 config/notify.json 補上分類）"})
-        dl, calc = adjust_deadline(al, today, payroll)
-        card = build_card(al, cat, dl, calc, today)
-        if a.dry_run:
-            print(json.dumps(envelope(card), ensure_ascii=False, indent=2))
-            continue
-        post(webhook_for(cat, hooks, default), card)
-        sent[key] = {"at": dt.datetime.now(TZ).isoformat(timespec="seconds"),
-                     "deadline": dl.isoformat()}
-        count += 1
-        print(f"已通知：{al['title']}（{al.get('stage', '')}）→ {cat.get('owner')}")
+        sender.send(al, "法令異動通知", f"{al['id']}|{al.get('stage', '')}")
 
     # 施行前提醒：施行日前 days_before 天內，每週固定一天（預設週一）提醒一次
     rcfg = cfg.get("reminder", {})
@@ -240,60 +400,38 @@ def main():
                 continue
             eff = dt.date.fromisoformat(al["effective"])
             left = (eff - today).days
-            if not 0 < left <= before:
-                continue
-            key = f"remind|{al['id']}|{today.isoformat()}"
-            if key in sent:
-                continue
-            cat = cats.get(al.get("category"), {"owner": "未指定（請在 config/notify.json 補上分類）"})
-            dl, calc = adjust_deadline(al, today, payroll)
-            card = build_card(al, cat, dl, calc, today,
-                              kicker=f"施行前提醒：{fmt(eff)} 施行，還有 {left} 天")
-            if a.dry_run:
-                print(json.dumps(envelope(card), ensure_ascii=False, indent=2))
-                continue
-            post(webhook_for(cat, hooks, default), card)
-            sent[key] = {"at": dt.datetime.now(TZ).isoformat(timespec="seconds")}
-            count += 1
-            print(f"施行前提醒：{al['title']}（還有 {left} 天）→ {cat.get('owner')}")
+            if 0 < left <= before:
+                sender.send(al, f"施行前提醒：{fmt(eff)} 施行，還有 {left} 天",
+                            f"remind|{al['id']}|{today.isoformat()}")
 
     # 強制推播：指定日期（或 --force）不論有無新異動都發一次，同一天只發一次
     force_dates = cfg.get("force_send", {}).get("dates", [])
-    if a.force or today.isoformat() in force_dates:
-        fkey = f"force|{today.isoformat()}"
-        if a.force or fkey not in sent:
-            note = "本次有新的法規更新（見上方卡片）" if count else "本次沒有新的法規更新"
-            kicker = f"強制推播｜{note}，以下為目前追蹤中的法令"
-            scope = "、".join(only) if only else "全部分類"
-            if not alerts:
-                cards = [(build_card({
-                    "title": f"目前沒有追蹤中的法令（{scope}）",
-                    "category": scope, "stage": "強制推播",
+    fkey = f"force|{today.isoformat()}"
+    if a.force or (today.isoformat() in force_dates and fkey not in sent):
+        before_force = sender.count
+        note = "本次有新的法規更新（見上方卡片）" if before_force else "本次沒有新的法規更新"
+        for al in alerts:
+            sender.send(al, f"強制推播｜{note}，以下為目前追蹤中的法令")
+        if not alerts:
+            dl, calc = adjust_deadline({}, today, payroll)
+            for url, group in group_by_channel(allowed, hooks):
+                label = "、".join(group)
+                sender.deliver(url, build_card({
+                    "title": f"目前沒有追蹤中的法令（{label}）",
+                    "categories": group, "stage": "強制推播",
                     "summary": "這是排定的強制推播。看得到這張，代表排程通知運作正常。",
-                    "source": SITE}, {"owner": "（強制推播）"},
-                    *adjust_deadline({}, today, payroll), today, kicker=f"強制推播｜{note}"),
-                    default)]
-            else:
-                cards = []
-                for al in alerts:
-                    cat = cats.get(al.get("category"), {"owner": "未指定"})
-                    dl, calc = adjust_deadline(al, today, payroll)
-                    cards.append((build_card(al, cat, dl, calc, today, kicker=kicker),
-                                  webhook_for(cat, hooks, default)))
-            for card, url in cards:
-                if a.dry_run:
-                    print(json.dumps(envelope(card), ensure_ascii=False, indent=2))
-                    continue
-                post(url, card)
-                count += 1
-            if not a.dry_run:
-                sent[fkey] = {"at": dt.datetime.now(TZ).isoformat(timespec="seconds"),
-                              "cards": len(cards)}
-                print(f"強制推播：發送 {len(cards)} 張（{scope}）")
+                    "source": SITE}, [{"owner": "（強制推播）"}], dl, calc, today,
+                    kicker=f"強制推播｜{note}"), label)
+        forced = sender.count - before_force
+        if forced:
+            sent[fkey] = {"at": dt.datetime.now(TZ).isoformat(timespec="seconds"), "cards": forced}
+            print(f"強制推播：發送 {forced} 張")
 
     if not a.dry_run:
         save("data/notified.json", state)
-    print(f"共發送 {count} 則")
+    print(f"共發送 {sender.count} 則")
+    if sender.failed:
+        sys.exit(f"{sender.failed} 則發送失敗，下次執行會再試")
 
 
 if __name__ == "__main__":
