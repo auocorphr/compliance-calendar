@@ -16,6 +16,6 @@ p{font-size:34px;margin:0 0 30px;color:#CBD5E1;font-weight:500;line-height:1.5}
  await pg.setContent(og,{waitUntil:'networkidle'});await pg.evaluate(()=>document.fonts.ready);
  await pg.screenshot({path:path.join(dir,'og-image.png')});
  for(const s of [180,192,512,32]){const p=await b.newPage({viewport:{width:s,height:s}});
-  await p.setContent(`<style>body{margin:0}svg{display:block;width:${s}px;height:${s}px}</style>`+(s===180?svg.replace(/rx="14"/,''):svg));
+  await p.setContent(`<style>body{margin:0}svg{display:block;width:${s}px;height:${s}px}</style>`+(s===180?svg.replace(' clip-path="url(#r)"',''):svg));
   await p.screenshot({path:path.join(dir,s===180?'apple-touch-icon.png':`icon-${s}.png`),omitBackground:true});}
  await b.close();})();
