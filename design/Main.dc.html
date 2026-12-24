@@ -205,7 +205,9 @@ main div[style*="repeat(5"]{grid-template-columns:repeat(2,minmax(0,1fr))!import
 <div style="font-size: 12px; color: #374151; margin-top: 8px; background: #F8F9FB; border-radius: 8px; padding: 8px 10px; line-height: 1.6">排程依貴公司薪資週期：每月最後一週計薪、次月 5 日付薪，調整截止排在計薪週前一個工作日（12/24）。</div>
 </div>
 <div style="flex: 1 1 220px; display: flex; flex-direction: column; gap: 10px">
-<button type="button" onClick="{{createTask}}" style="{{taskBtnStyle}}">{{taskBtnLabel}}</button>
+<button type="button" onClick="{{createTask}}" disabled="{{taskBusy}}" style="{{taskBtnStyle}}">{{taskBtnLabel}}</button>
+<p role="status" style="{{taskNoteStyle}}">{{taskNote}}</p>
+<button type="button" onClick="{{taskSetup}}" style="min-height: 44px; padding: 0 12px; border: 0; background: transparent; color: #4B5563; font-size: 13px; font-family: inherit; text-decoration: underline; cursor: pointer">Planner 連線設定</button>
 <button type="button" style="min-height: 44px; border-radius: 8px; border: 1px solid #CBD5E1; background: #fff; font-size: 14px; font-family: inherit; cursor: pointer">加到團隊行事曆</button>
 <button type="button" style="min-height: 44px; border-radius: 8px; border: 0; background: transparent; color: #4B5563; font-size: 14px; font-family: inherit; cursor: pointer">稍後提醒我</button>
 </div>
@@ -257,7 +259,8 @@ main div[style*="repeat(5"]{grid-template-columns:repeat(2,minmax(0,1fr))!import
 <span style="color: #6B7280">資料來源（政府網站）</span>
 <sc-for list="{{cur.sources}}" as="src" hint-placeholder-count="2"><a href="{{src.url}}">{{src.label}}</a></sc-for>
 </div>
-<div><button type="button" style="min-height: 44px; padding: 0 18px; border-radius: 8px; border: 0; background: #EA580C; color: #fff; font-size: 14px; font-weight: 700; font-family: inherit; cursor: pointer">建立調整任務</button></div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px"><button type="button" onClick="{{createTask}}" disabled="{{taskBusy}}" style="{{taskBtnStyle}}">{{taskBtnLabel}}</button><button type="button" onClick="{{taskSetup}}" style="min-height: 44px; padding: 0 12px; border: 0; background: transparent; color: #4B5563; font-size: 13px; font-family: inherit; text-decoration: underline; cursor: pointer">Planner 連線設定</button></div>
+<p role="status" style="{{taskNoteStyle}}">{{taskNote}}</p>
 </section>
 </sc-if>
 </div>
@@ -449,7 +452,7 @@ main div[style*="repeat(5"]{grid-template-columns:repeat(2,minmax(0,1fr))!import
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { done: [false, false, false, false], created: false, tab: 'alert', sub: false, cat: '全部', bill: null, alert: 'ass', seen: { ass: true }, rr: null };
+    this.state = { done: [false, false, false, false], task: {}, tab: 'alert', sub: false, cat: '全部', bill: null, alert: 'ass', seen: { ass: true }, rr: null };
     // 權責分工表讀 site/rr.csv（第一列是欄位名稱），讀不到時用下方預設內容
     if (typeof fetch === 'function' && typeof location !== 'undefined' && /^https?:/.test(location.protocol)) {
       fetch('rr.csv?t=' + Date.now(), { cache: 'no-store' }).then((r) => r.ok ? r.text() : Promise.reject(r.status))
@@ -610,23 +613,23 @@ class Component extends DCLogic {
 
     // 法令異動提醒（依優先度與生效日排序）
     const alertDefs = [
-      { id: 'ass', prio: '高', title: '研發替代役第二階段薪俸每月調增 2,000 元', cat: '兵役與替代役', kind: 'rule', stage: '已施行（追溯 7/1）', due: '調整截止 12/24', bill: 'ass', scope: '替代役第二階段', summary: '', todo: [], sources: [SRC.dca] },
-      { id: 'minwage', prio: '高', title: '最低工資 116/1/1 起調為月薪 30,900 元、時薪 205 元', cat: '工資與薪酬', kind: 'wage', stage: '行政院已核定．116/1/1 施行', due: '調整截止 1/22', bill: 'minwage', scope: '月薪或時薪低於新標準者',
+      { id: 'ass', prio: '高', title: '研發替代役第二階段薪俸每月調增 2,000 元', cat: '兵役與替代役', kind: 'rule', stage: '已施行（追溯 7/1）', due: '調整截止 12/24', dueDate: '2026-12-24', bill: 'ass', scope: '替代役第二階段', summary: '', todo: [], sources: [SRC.dca] },
+      { id: 'minwage', prio: '高', title: '最低工資 116/1/1 起調為月薪 30,900 元、時薪 205 元', cat: '工資與薪酬', kind: 'wage', stage: '行政院已核定．116/1/1 施行', due: '調整截止 1/22', dueDate: '2027-01-22', bill: 'minwage', scope: '月薪或時薪低於新標準者',
         summary: '最低工資審議會 115/9/24 決議，每月最低工資由 29,500 元調為 30,900 元（+1,400 元，調幅 4.75%），每小時由 196 元調為 205 元，自 116 年 1 月 1 日起適用，約 261 萬名勞工受惠。月薪或時薪低於新標準的員工（含部分工時、工讀生），1 月薪資起須調整。勞保、職保、勞退與健保分級表的第 1 級也隨之調整（見下一則）。',
         todo: ['盤點月薪低於 30,900 元或時薪低於 205 元的員工（含部分工時、工讀生）', '更新 1 月起的薪資與時薪設定', '檢視公司內部與最低工資連動的薪資規定'], sources: [SRC.wage, SRC.wageEy] },
-      { id: 'gender', prio: '高', title: '性平法新制 116/1/1 上路：產假 14 週、陪產檢及陪產假 14 日、育兒假 60 日', cat: '工時與假勤', kind: 'law', stage: '總統已公布．預定 116/1/1 施行', due: '1/1 施行前更新請假規則', bill: 'gender', scope: '全體員工',
+      { id: 'gender', prio: '高', title: '性平法新制 116/1/1 上路：產假 14 週、陪產檢及陪產假 14 日、育兒假 60 日', cat: '工時與假勤', kind: 'law', stage: '總統已公布．預定 116/1/1 施行', due: '1/1 施行前更新請假規則', dueDate: '2026-12-31', bill: 'gender', scope: '全體員工',
         summary: '立法院 115/11/13 三讀、總統 12/2 公布。產假由 8 週延長為 14 週，前 8 週仍強制休假，第 9 至 14 週可申請提前銷假；陪產檢及陪產假由 7 日增為 14 日，第 6 至 14 日雇主照給工資後可申請補助；育兒留職停薪適用子女年齡由未滿 3 歲提高為未滿 9 歲，以日申請的育兒假由 30 日增為 60 日。產假工資依勞基法第 50 條給付。施行日依法由行政院定之，行政院已宣布 116 年元旦上路；施行細則與育兒留停辦法 12/3 預告中。',
         todo: ['修訂工作規則與請假辦法（產假、陪產檢及陪產假、育兒假）', '更新差勤系統的假別、天數與給薪設定', '建立陪產假第 6–14 日工資補助的申請流程', '通知員工新制內容'], sources: [SRC.gePresident, SRC.geQa, SRC.geEy, SRC.subDraft] },
-      { id: 'li', prio: '中', title: '勞保、職保、勞退分級表 116/1/1 起第 1 級調為 30,900 元', cat: '社會保險', kind: 'rule', stage: '已發布．116/1/1 施行', due: '調整截止 1/22', bill: 'li', scope: '投保薪資 30,300 元以下者',
+      { id: 'li', prio: '中', title: '勞保、職保、勞退分級表 116/1/1 起第 1 級調為 30,900 元', cat: '社會保險', kind: 'rule', stage: '已發布．116/1/1 施行', due: '調整截止 1/22', dueDate: '2027-01-22', bill: 'li', scope: '投保薪資 30,300 元以下者',
         summary: '勞動部 115/11/17 修正發布勞保與職災保險投保薪資分級表：第 1 級由 29,500 元改為 30,900 元，刪除原第 2 級 30,300 元，其餘不變。勞退月提繳工資分級表第 26 級上限也改為 30,900 元。勞保局會主動逕調，投保單位不必另行申報；通函於 12/25 前隨 11 月繳款單寄發，逕調名單於 116/2/25 前隨 1 月計費清單寄出。',
         todo: ['確認投保薪資 29,500、30,300 元的員工已調為 30,900 元', '更新 1 月勞保、職保自付額與勞退提繳', '收到逕調名單後核對，不符者於繳款期限內向勞保局反映'], sources: [SRC.liAuto, SRC.liTable, SRC.oiTable] },
-      { id: 'esi', prio: '中', title: '就保新制：投保薪資上限提高至 50,600 元，育兒留停津貼改為 6+3 個月', cat: '社會保險', kind: 'law', stage: '法律已公布．子法預告中', due: '調整截止 1/22', bill: 'esi', scope: '月薪 45,800 元以上員工',
+      { id: 'esi', prio: '中', title: '就保新制：投保薪資上限提高至 50,600 元，育兒留停津貼改為 6+3 個月', cat: '社會保險', kind: 'law', stage: '法律已公布．子法預告中', due: '調整截止 1/22', dueDate: '2027-01-22', bill: 'esi', scope: '月薪 45,800 元以上員工',
         summary: '就業保險法修正 115/12/2 公布。勞動部 12/3 預告新訂「就業保險投保薪資分級表」，上限 50,600 元，高於現行勞保上限 45,800 元，月薪較高員工的就保保費（雇主與員工）都會增加。育兒留職停薪津貼為投保薪資 8 成，雙親各請滿 6 個月後可各再領 3 個月，適用子女年齡提高到未滿 9 歲。子法預定 116/1/1 施行，正式發布後需再確認級距。',
         todo: ['待分級表正式發布後確認級距與施行日', '試算月薪 45,800 元以上員工的就保保費增加', '更新薪資系統的就保投保薪資欄位'], sources: [SRC.esiPresident, SRC.subDraft] },
-      { id: 'nhi', prio: '中', title: '健保投保金額分級表預告修正，第 1 級調為 30,900 元', cat: '社會保險', kind: 'rule', stage: '草案預告（115/12/1）', due: '調整截止 1/22', bill: 'nhi', scope: '投保金額 30,300 元以下者',
+      { id: 'nhi', prio: '中', title: '健保投保金額分級表預告修正，第 1 級調為 30,900 元', cat: '社會保險', kind: 'rule', stage: '草案預告（115/12/1）', due: '調整截止 1/22', dueDate: '2027-01-22', bill: 'nhi', scope: '投保金額 30,300 元以下者',
         summary: '衛福部 115/12/1 預告修正全民健康保險投保金額分級表，配合最低工資調整，第 1 級由 29,500 元改為 30,900 元，刪除第 2 級 30,300 元，其餘依序遞補。正式發布後，投保金額低於 30,900 元者的健保費需同步調整。',
         todo: ['追蹤正式發布日', '核對投保金額 29,500、30,300 元的員工', '更新 1 月健保自付額扣繳'], sources: [SRC.nhi] },
-      { id: 'envmon', prio: '中', title: '勞工作業環境監測實施辦法修正，部分規定 116/1/1 施行', cat: '職業安全衛生', kind: 'rule', stage: '已發布．部分 116/1/1 施行', due: '1/1 前更新監測計畫', bill: 'envmon', scope: '有害作業場所',
+      { id: 'envmon', prio: '中', title: '勞工作業環境監測實施辦法修正，部分規定 116/1/1 施行', cat: '職業安全衛生', kind: 'rule', stage: '已發布．部分 116/1/1 施行', due: '1/1 前更新監測計畫', dueDate: '2026-12-31', bill: 'envmon', scope: '有害作業場所',
         summary: '勞動部 115/6/12 修正發布：新增 1-溴丙烷、甲醛、環氧乙烷等 13 項化學物質為定期監測項目，鑄造、人造石等行業增列結晶型游離二氧化矽；監測結果達容許暴露標準以上者，頻率由每 6 個月縮短為每 3 個月；應組成監測評估小組的門檻由勞工 500 人降為 300 人。',
         todo: ['盤點廠區是否使用新增的 13 項化學物質', '更新 116 年作業環境監測計畫與頻率', '確認監測評估小組成員（含職業衛生技師）'], sources: [SRC.envmon] },
       { id: 'osh', prio: '低', title: '職安法新制已施行：雇主須建立職場霸凌防治機制', cat: '職場平權與申訴', kind: 'law', stage: '已施行（115/7/1）', due: '確認是否已完成', bill: 'osh', scope: '全體員工',
@@ -738,7 +741,18 @@ class Component extends DCLogic {
       hasBill: !!curBill, billTitle: curBill ? curBill[1] : '',
       goBill: () => this.setState({ tab: 'bills', cat: curBill ? curBill[2] : '全部', bill: curDef.bill }),
       todo: curDef.todo.map((t) => ({ text: t })) });
-    const created = this.state.created;
+    // 一鍵建立 Planner 任務：只送出法令分類，負責人信箱對照放在 Power Automate 流程內，不進公開網站
+    const planner = typeof window !== 'undefined' ? window.ccTask : null;
+    const taskState = this.state.task[curDef.id] || {};
+    const sentAt = planner ? planner.sentAt(curDef.id) : '';
+    const setTask = (v) => this.setState({ task: Object.assign({}, this.state.task, { [curDef.id]: v }) });
+    const createTask = () => {
+      if (!planner) return;
+      planner.send({ id: curDef.id, title: curDef.title, category: curDef.cat, due: curDef.dueDate || '',
+        stage: curDef.stage, scope: curDef.scope, summary: curDef.summary || '研發替代役第二階段薪俸自 115/7/1 起每月調增 2,000 元，企業補差額每月應減少 2,000 元，避免溢發。',
+        todo: curDef.id === 'ass' ? labels : curDef.todo, sources: curDef.sources }, setTask);
+    };
+    const taskSent = !!sentAt && !taskState.busy && !taskState.error;
     return {
       assOwner: OWNER['兵役與替代役'], assCc: ((rr.find((r) => r[0] === '兵役與替代役') || [])[ownerCol === 1 ? 2 : 1]) || '—',
       rrHead: rr[0].map((t) => ({ text: t })),
@@ -754,9 +768,11 @@ class Component extends DCLogic {
       goBill: () => this.setState({ tab: 'bills', cat: '兵役與替代役', bill: 'ass' }),
       showSub: this.state.sub, toggleSub: () => this.setState({ sub: !this.state.sub }),
       doneCount: this.state.done.filter(Boolean).length,
-      createTask: () => this.setState({ created: !created }),
-      taskBtnLabel: created ? '已建立：指派給' + OWNER['兵役與替代役'] + '，期限 12/24' : '建立調薪任務',
-      taskBtnStyle: 'min-height: 44px; border-radius: 8px; border: 0; font-size: 14px; font-weight: 700; font-family: inherit; cursor: pointer; ' + (created ? 'background: #ECFDF5; color: #047857' : 'background: #EA580C; color: #fff')
+      createTask, taskSetup: () => { if (planner) planner.setup(); }, taskBusy: !!taskState.busy,
+      taskBtnLabel: taskState.busy ? '送出中…' : taskSent ? '✓ 任務已送出' : '建立調整任務',
+      taskNote: taskState.error || (taskSent ? sentAt + ' 從這個裝置送出，請到 Teams 的 Planner 查看' : ''),
+      taskNoteStyle: 'margin: 0; font-size: 12px; line-height: 1.6; color: ' + (taskState.error ? '#B91C1C' : '#4B5563') + (taskState.error || taskSent ? '' : '; display: none'),
+      taskBtnStyle: 'min-height: 44px; padding: 0 18px; border-radius: 8px; border: 0; font-size: 14px; font-weight: 700; font-family: inherit; cursor: pointer; ' + (taskSent ? 'background: #ECFDF5; color: #047857' : 'background: #EA580C; color: #fff')
     };
   }
 }

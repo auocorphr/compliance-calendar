@@ -70,10 +70,74 @@ html.dark .tour-btn{background:#1A1F27;color:#E5E7EB;border-color:#475569}
 html.dark .tour-btn.pri{background:#FDBA74;border-color:#FDBA74;color:#0F172A}
 html.dark .tour-skip{background:transparent;color:#9CA3AF}
 html.dark .tour-dots i{background:#475569}
+.task-ov{position:fixed;inset:0;z-index:1001;background:rgba(15,23,42,.62);display:flex;align-items:center;justify-content:center;padding:12px}
+.task-box{width:min(460px,100%);max-height:100%;overflow:auto;box-sizing:border-box;background:#fff;color:#111827;border-radius:14px;padding:20px;font:14px/1.6 'Noto Sans TC',system-ui,sans-serif}
+.task-box h2{margin:0 0 6px;font-size:17px}.task-box p{margin:0 0 12px;color:#374151}.task-box label{font-weight:500}
+.task-box input{width:100%;box-sizing:border-box;min-height:44px;margin:4px 0 8px;padding:0 12px;border:1px solid #94A3B8;border-radius:8px;font:16px system-ui,sans-serif;background:#fff;color:#111827}
+.task-box .task-msg{min-height:22px;color:#047857}.task-box .task-msg.bad{color:#B91C1C}
+.task-row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:8px}.task-box .tour-btn{min-height:44px}
+html.dark .task-box{background:#1A1F27;color:#F3F4F6}html.dark .task-box p{color:#CBD5E1}html.dark .task-box a{color:#93C5FD}
+html.dark .task-box input{background:#0E1116;color:#F3F4F6;border-color:#475569}html.dark .task-box .task-msg{color:#6EE7B7}html.dark .task-box .task-msg.bad{color:#FCA5A5}
 @media (max-width:760px){.tour-card{left:12px!important;right:12px;width:auto;bottom:max(12px,env(safe-area-inset-bottom));top:auto!important}}
 @media (prefers-reduced-motion:reduce){.tour-spot,.tour-card{transition:none}}
 </style>
 <script>try{var t=localStorage.getItem('cc-theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}</script>
+'''
+task=r'''
+// 一鍵建立 Planner 任務。流程網址只存在使用者自己的瀏覽器，不可寫進網站或 repo。
+window.ccTask=(function(){
+var KEY_U='cc-task-url',KEY_S='cc-task-sent',HELP='https://github.com/auocorphr/compliance-calendar/blob/main/docs/planner-setup.md';
+function read(k){try{return localStorage.getItem(k)||''}catch(e){return ''}}
+function write(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k);return true}catch(e){return false}}
+function sent(){try{return JSON.parse(read(KEY_S))||{}}catch(e){return {}}}
+function valid(u){try{var x=new URL(u);return x.protocol==='https:'&&/\.(logic\.azure\.com|powerplatform\.com)$/.test(x.hostname)}catch(e){return false}}
+function cut(s,n){return s.length>n?s.slice(0,n-1)+'…':s}
+function payload(t){
+  var notes=[t.summary,'分類：'+t.category,'階段：'+t.stage,'影響範圍：'+t.scope,'官方來源：\n'+t.sources.map(function(s){return s.label+' '+s.url}).join('\n')].filter(Boolean).join('\n\n');
+  return {type:'message',attachments:[{contentType:'application/vnd.microsoft.card.adaptive',contentUrl:null,content:{
+    $schema:'http://adaptivecards.io/schemas/adaptive-card.json',type:'AdaptiveCard',version:'1.2',body:[{type:'TextBlock',text:t.title,wrap:true}],
+    task:{id:t.id,title:cut('【法遵】'+t.title,250),category:t.category,due:t.due?t.due+'T10:00:00Z':null,notes:notes,
+      checklist:t.todo.slice(0,20).map(function(x,i){return {id:String(i+1),title:cut(x,100),isChecked:false}})}}}]}}
+function post(t){
+  var c=new AbortController(),timer=setTimeout(function(){c.abort()},20000);
+  return fetch(read(KEY_U),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload(t)),signal:c.signal,referrerPolicy:'no-referrer'})
+    .then(function(r){if(!r.ok)throw new Error('流程沒有接受（代碼 '+r.status+'），任務沒有建立。請檢查 Planner 連線設定。')},
+      function(){throw new Error('無法確認是否送達。請先到 Planner 查看，沒有任務再重試。')})
+    .finally(function(){clearTimeout(timer)})}
+var box=null,last=null;
+function close(){if(!box)return;box.remove();box=null;document.removeEventListener('keydown',key);if(last&&last.isConnected)last.focus()}
+function key(e){if(e.key==='Escape')return close();if(e.key!=='Tab')return;var f=box.querySelectorAll('input,button,a'),a=f[0],z=f[f.length-1];
+  if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}
+function open(html){close();last=document.activeElement;box=document.createElement('div');box.className='task-ov';
+  box.innerHTML='<div class="task-box" role="dialog" aria-modal="true" aria-labelledby="task-h">'+html+'</div>';
+  document.body.appendChild(box);document.addEventListener('keydown',key);
+  box.addEventListener('click',function(e){if(e.target===box||e.target.closest('[data-x]'))close()});return box}
+function setup(done){
+  var b=open('<h2 id="task-h">Planner 連線設定</h2><p>貼上 Power Automate 流程的網址，只需設定一次。網址只存在這個裝置的瀏覽器，不會上傳到網站。請勿把網址分享給別人。</p>'+
+   '<label for="task-u">流程網址</label><input id="task-u" type="password" autocomplete="off" spellcheck="false" placeholder="https://…"><p class="task-msg" role="status"></p>'+
+   '<div class="task-row"><button type="button" class="tour-btn pri" data-save>儲存</button><button type="button" class="tour-btn" data-test>儲存並送測試任務</button><button type="button" class="tour-btn" data-x>關閉</button></div>'+
+   '<div class="task-row"><a href="'+HELP+'" target="_blank" rel="noopener">怎麼取得網址</a><button type="button" class="tour-btn tour-skip" data-clear>清除這個裝置的設定</button></div>');
+  var i=b.querySelector('input'),m=b.querySelector('.task-msg'),say=function(t,bad){m.textContent=t;m.classList.toggle('bad',!!bad)};
+  i.value=read(KEY_U);i.focus();
+  function save(){var u=i.value.trim();if(!valid(u)){say('網址不對，請貼上 Power Automate 觸發程序產生的完整網址。',true);return false}
+    if(!write(KEY_U,u)){say('這個瀏覽器不允許儲存設定，可能是無痕模式。',true);return false}return true}
+  b.querySelector('[data-save]').onclick=function(){if(save()){close();if(done)done()}};
+  b.querySelector('[data-test]').onclick=function(){if(!save())return;var t=this;t.disabled=true;say('送出中…');
+    post({id:'test',title:'連線測試，可以刪除',category:'測試',due:'',stage:'測試',scope:'測試',summary:'由法遵行事曆網站送出的測試任務。',todo:['確認負責人是自己','確認後刪除這筆任務'],sources:[{label:'法遵行事曆',url:'https://auocorphr.github.io/compliance-calendar/'}]})
+     .then(function(){say('流程已收到，請到 Planner 確認有一筆「連線測試」任務。')},function(e){say(e.message,true)}).then(function(){t.disabled=false})};
+  b.querySelector('[data-clear]').onclick=function(){write(KEY_U,'');i.value='';say('已清除。')}}
+function again(at,yes){var b=open('<h2 id="task-h">這則已經送出過</h2><p>這個裝置在 '+at+' 送出過這則任務，再送一次可能會多出一筆。</p><div class="task-row"><button type="button" class="tour-btn pri" data-x>不用了</button><button type="button" class="tour-btn" data-yes>再送一次</button></div>');
+  b.querySelector('[data-x]').focus();b.querySelector('[data-yes]').onclick=function(){close();yes()}}
+var busy={};
+function send(t,on){
+  if(busy[t.id])return;
+  function go(){if(busy[t.id])return;busy[t.id]=1;on({busy:true});
+    post(t).then(function(){var s=sent(),d=new Date();s[t.id]=(d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');write(KEY_S,JSON.stringify(s));delete busy[t.id];on({})},
+      function(e){delete busy[t.id];on({error:e.message})})}
+  if(!valid(read(KEY_U)))return setup(go);
+  var at=sent()[t.id];at?again(at,go):go()}
+return {send:send,setup:function(){setup()},sentAt:function(id){return String(sent()[id]||'').replace(/[^0-9\/: ]/g,'')}};
+})();
 '''
 ui=r'''
 (function(){
@@ -161,6 +225,7 @@ out=f'''<!DOCTYPE html>
 <template id="tpl">{body}</template>
 <div id="app"></div>
 <p id="foot" style="margin:0;padding:12px 24px;font:12px 'Noto Sans TC',system-ui,sans-serif;color:#6B7280;background:#F4F5F7">資料整理自政府官方網站（勞動部、勞保局、職安署、衛福部、財政部、內政部役政司、全國法規資料庫、總統府公報），最後更新 2026/12/18。每則均附官方連結。</p>
+<script>{task}</script>
 <script>{runtime}</script>
 <script>{ui}</script>
 </body>
