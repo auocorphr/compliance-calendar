@@ -1,5 +1,5 @@
 name: 調整通知對象
-description: 修改某個法令分類的 owner、副本、各自的信箱或頻道。送出後約 1 分鐘自動生效。
+description: 修改某個法令分類的 owner、副本或各自的信箱。送出後約 1 分鐘自動生效。
 title: "[通知對象] "
 body:
   - type: markdown
@@ -7,6 +7,7 @@ body:
       value: |
         只填要改的欄位，留空的欄位維持原設定。要清空某個欄位請填一個減號 `-`。
         目前設定見 [config/notify.json](https://github.com/auocorphr/compliance-calendar/blob/main/config/notify.json)。
+        要改發到哪個 Teams 頻道，請看 [各分類的 webhook 設定](https://github.com/auocorphr/compliance-calendar/blob/main/docs/teams-setup.md#各分類的-secret-名稱)。
   - type: dropdown
     id: category
     attributes:
@@ -44,8 +45,3 @@ body:
     attributes:
       label: 副本信箱
       description: 副本的公司信箱，卡片會 @ 他們。多人用分號（;）分開，可直接貼 Outlook 收件人，順序和上面的副本名字一致。填 - 取消標註。
-  - type: input
-    id: channel
-    attributes:
-      label: 頻道代號
-      description: 要發到別的頻道才填，需先在 secret TEAMS_WEBHOOKS 設好同名代號。填 - 改回預設頻道。

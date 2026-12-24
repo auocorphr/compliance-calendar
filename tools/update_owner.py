@@ -12,10 +12,10 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CFG = os.path.join(ROOT, "config", "notify.json")
 FIELDS = {"法令分類": "category", "主要 owner": "owner", "owner 信箱": "owner_email",
-          "副本": "cc", "副本信箱": "cc_email", "頻道代號": "channel",
+          "副本": "cc", "副本信箱": "cc_email",
           "Teams 標註信箱": "owner_email"}  # 舊表單欄位
 LABELS = {"owner": "owner", "owner_email": "owner 信箱", "cc": "副本",
-          "cc_email": "副本信箱", "channel": "頻道代號"}
+          "cc_email": "副本信箱"}
 EMAIL = re.compile(r"^[^@\s<>]+@[^@\s<>]+\.[^@\s<>]+$")
 SEP = re.compile(r"[;；,，、\n]+")
 
