@@ -125,7 +125,7 @@ function post(t){
   var c=new AbortController(),timer=setTimeout(function(){c.abort()},20000);
   return fetch(read(KEY_U),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload(t)),signal:c.signal,referrerPolicy:'no-referrer'})
     .then(function(r){if(!r.ok)throw new Error('流程沒有接受（代碼 '+r.status+'），任務沒有建立。請檢查 Planner 連線設定。')},
-      function(){throw new Error('無法確認是否送達。請先到 Planner 查看，沒有任務再重試。')})
+      function(){throw new Error('無法確認是否送達。請等幾分鐘再到 Planner 查看，沒有任務再重試。')})
     .finally(function(){clearTimeout(timer)})}
 var box=null,last=null;
 function close(){if(!box)return;box.remove();box=null;document.removeEventListener('keydown',key);if(last&&last.isConnected)last.focus()}
@@ -188,7 +188,7 @@ function setup(done,note){
   function test(c,t){if(!save())return;var to=route(c);if(!to)return say('請先幫「'+c+'」選擇計畫。',true);
     t.disabled=true;say('送出中…');
     post({id:'test',title:'連線測試（'+c+'），可以刪除',category:'測試',plan:to.plan,bucket:to.bucket,due:'',stage:'測試',scope:'測試',summary:'由法遵行事曆網站送出的測試任務。',todo:['確認任務出現在正確的計畫和貯體','確認後刪除這筆任務'],sources:[{label:'法遵行事曆',url:'https://auocorphr.github.io/compliance-calendar/'}]})
-     .then(function(){say('流程已收到，請到 Planner 的「'+to.bucket+'」貯體確認有沒有測試任務。')},function(e){say(e.message,true)}).then(function(){t.disabled=false})}
+     .then(function(){say('流程已收到，請到 Planner 的「'+to.bucket+'」貯體確認。Teams 可能要幾分鐘才會顯示，請先不要重按。')},function(e){say(e.message,true)}).then(function(){t.disabled=false})}
   b.querySelectorAll('[data-c].tour-btn').forEach(function(x){x.onclick=function(){var code=x.previousElementSibling;
     (navigator.clipboard?navigator.clipboard.writeText(code.textContent):Promise.reject()).then(function(){x.textContent='已複製';setTimeout(function(){x.textContent='複製'},1500)},function(){getSelection().selectAllChildren(code);say('無法自動複製，已幫你選取文字，請手動複製。',true)})}});
   $('[data-add]').onclick=function(){addPlan().querySelector('input').focus()};
