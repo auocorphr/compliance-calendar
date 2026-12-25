@@ -10,6 +10,8 @@
 
 建議用電腦操作。下面以英文介面、新版設計工具（New designer）為準，括號內是中文說明。
 
+同樣的步驟也在網站的「Planner 連線設定」→「怎麼建立流程、取得網址」，運算式可以直接按「複製」。
+
 ## 已經照舊版設定過的人：只要改兩格
 開原本的流程，點 **Create a task**，改完按 **Save**，再做第 4 節。
 
@@ -88,6 +90,7 @@ Task Id 不要選清單裡的名稱，否則會改到別的工作，或出現 `N
 
 ## 給維護者
 - 按鈕與設定畫面在 `tools/build-site.py` 的 `task`，任務內容在 `design/Main.dc.html` 的 `createTask`。
+- 網站內的步驟在 `task` 的 `guide()`，改這份文件時要一起改。
 - 分類清單在 `task` 的 `CATS`，新增法令分類時要一起加。
 - `alertDefs` 每則可加 `dueDate`（YYYY-MM-DD）；沒有就不帶截止日。
 - 任務資料放在 Adaptive Card 的 `content.task`，因為該觸發程序只接受卡片格式。參考 [Teams 連接器](https://learn.microsoft.com/connectors/teams)與 [Planner 連接器](https://learn.microsoft.com/connectors/planner)。

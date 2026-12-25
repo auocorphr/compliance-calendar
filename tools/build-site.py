@@ -79,6 +79,11 @@ html.dark .tour-dots i{background:#475569}
 .task-box h3{margin:18px 0 4px;font-size:15px}.task-box select{min-height:44px;min-width:0;box-sizing:border-box;border:1px solid #94A3B8;border-radius:8px;padding:0 8px;font:16px 'Noto Sans TC',system-ui,sans-serif;background:#fff;color:#111827}
 .task-plan,.task-cat{display:grid;gap:4px 8px;align-items:center;margin-bottom:8px}.task-plan{grid-template-columns:1fr 1.6fr auto}.task-cat{grid-template-columns:1.1fr 1.2fr 1.6fr auto}
 .task-plan input,.task-cat input{margin:0;min-width:0}.task-cat b{font-weight:500}
+.task-guide{border:1px solid #CBD5E1;border-radius:10px;padding:0 14px;margin:4px 0 0!important}.task-guide[open]{padding-bottom:14px}
+.task-guide ol{margin:0 0 12px;padding-left:22px}.task-guide li{margin:0 0 8px}.task-guide ul{list-style:none;margin:8px 0 0;padding:0}
+.task-tip{background:#FFF7ED;border-radius:8px;padding:8px 12px}.task-guide code{font:12px/1.5 ui-monospace,Consolas,monospace;background:#F1F5F9;border-radius:6px;padding:2px 6px;overflow-wrap:anywhere}
+.task-f{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;border-top:1px solid #E3E6EA;padding-top:8px}.task-f>b,.task-f>span{grid-column:1/-1}.task-f>span{font-size:13px}.task-f>code{padding:8px}
+html.dark .task-guide,html.dark .task-f{border-color:#475569}html.dark .task-tip{background:#2A313C}html.dark .task-guide code{background:#0E1116}
 .task-foot{position:sticky;bottom:-20px;background:inherit;padding:10px 0 12px;border-top:1px solid #E3E6EA;margin-top:12px}.task-box .task-foot p{margin:0}
 .task-box details{margin-top:4px}.task-box summary{min-height:44px;line-height:44px;cursor:pointer}
 @media (max-width:760px){.task-plan{grid-template-columns:1fr auto}.task-plan [data-l]{grid-column:1/-1;grid-row:2}.task-cat{grid-template-columns:1fr auto;border-bottom:1px solid #E3E6EA;padding-bottom:10px}.task-cat select{grid-column:1/-1;grid-row:2}.task-cat input{grid-column:1/-1;grid-row:3}}
@@ -129,9 +134,24 @@ function open(html){close();last=document.activeElement;box=document.createEleme
   box.innerHTML='<div class="task-box" role="dialog" aria-modal="true" aria-labelledby="task-h">'+html+'</div>';
   document.body.appendChild(box);document.addEventListener('keydown',key);
   box.addEventListener('click',function(e){if(e.target===box||e.target.closest('[data-x]'))close()});return box}
+// 設定步驟，內容要和 docs/planner-setup.md 一致
+function T(k){return "triggerBody()?['attachments']?[0]?['content']?['task']?['"+k+"']"}
+function field(name,how,expr,star){return '<li class="task-f"><b>'+(star?'★ ':'')+name+'</b><span>'+how+'</span>'+(expr?'<code>'+expr+'</code><button type="button" class="tour-btn" data-c aria-label="複製 '+name+' 的運算式">複製</button>':'')+'</li>'}
+function guide(){var CUSTOM='點開選單，選 <b>Enter custom value</b>，再按 <b>fx</b> 貼上';
+  return '<details class="task-guide"'+(read(KEY_U)?'':' open')+'><summary>怎麼建立流程、取得網址</summary>'+
+   '<p class="task-tip"><b>已經有流程的人：</b>只要改「Create a task」裡標 ★ 的兩格，清掉原本的內容再貼上，然後按 Save。Bucket Id 請留空。</p>'+
+   '<ol><li>用電腦開 <a href="https://make.powerautomate.com" target="_blank" rel="noopener">Power Automate</a>，選 <b>Create</b> → <b>Automated cloud flow</b>，按 <b>Skip</b>。</li>'+
+   '<li>新增觸發程序，搜尋 <code>webhook</code>，選 Microsoft Teams 的 <b>When a Teams webhook request is received</b>。找不到時，從 Teams 的「工作流程」新增，開始條件選「收到 Webhook 要求時」，再選「使用 Power Automate 建置以查看更多動作」。</li>'+
+   '<li><b>Who can trigger the flow?</b> 改成 <b>Anyone</b>（任何人）。</li>'+
+   '<li>按 ＋ 新增動作，搜尋 Planner，選 <b>Create a task</b>，填這些欄位。看不到的欄位在 <b>Advanced parameters</b> 勾選。<ul>'+
+     field('Group Id','從選單選任一個你所屬的團隊')+field('Plan Id',CUSTOM,T('plan'),true)+field('Title','按 <b>fx</b> 貼上',T('title'))+field('Due Date Time','按 <b>fx</b> 貼上',T('due'))+field('Assigned User Ids','按 <b>fx</b> 貼上',T('assignees'),true)+'</ul></li>'+
+   '<li>再新增動作 <b>Update task details</b>，填這些欄位。<ul>'+
+     field('Task Id','把選單捲到最底，選 <b>Enter custom value</b>，再按 <b>fx</b> 貼上。不要選清單裡的名稱',"outputs('Create_a_task')?['body/id']")+field('Description','按 <b>fx</b> 貼上',T('notes'))+field('Checklist','先按欄位右側圖示切換成輸入整個陣列，再按 <b>fx</b> 貼上',T('checklist'))+'</ul></li>'+
+   '<li>按 <b>Save</b>，點開第一格觸發程序，複製網址，貼到上面的「流程網址」。</li></ol>'+
+   '<p>貼到 fx 後要按 <b>Add</b>，欄位會變成一個小方塊。不要直接貼在欄位裡，也不用加 @{ }。</p><a href="'+HELP+'" target="_blank" rel="noopener">完整說明與疑難排解</a></details>'}
 function setup(done,note){
   var b=open('<h2 id="task-h">Planner 連線設定</h2><p>每個裝置設定一次，之後每則法令都直接按按鈕。這些設定只存在這個瀏覽器，不會放到公開網站。</p>'+
-   '<h3>1. 流程網址</h3><input id="task-u" type="password" autocomplete="off" spellcheck="false" aria-label="流程網址" placeholder="https://…"><a href="'+HELP+'" target="_blank" rel="noopener">怎麼取得網址</a>'+
+   '<h3>1. 流程網址</h3><input id="task-u" type="password" autocomplete="off" spellcheck="false" aria-label="流程網址" placeholder="https://…">'+guide()+
    '<h3>2. Planner 計畫</h3><p>每個頻道的計畫貼一次連結。在計畫名稱旁按「⋯」，選「複製計畫的連結」。</p><div data-plans></div><button type="button" class="tour-btn" data-add>＋ 新增計畫</button>'+
    '<h3>3. 各分類放到哪個計畫、指派給誰</h3><p>信箱填 Teams 登入帳號，多人用分號分開。只有一個計畫時不用選。「測試」會在該計畫建立一筆沒有負責人的任務，不會通知窗口。</p><div data-cats></div>'+
    '<div class="task-foot"><p class="task-msg" role="status"></p><div class="task-row"><button type="button" class="tour-btn pri" data-save>儲存</button><button type="button" class="tour-btn" data-x>關閉</button></div></div>'+
@@ -166,6 +186,8 @@ function setup(done,note){
     t.disabled=true;say('送出中…');
     post({id:'test',title:'連線測試（'+c+'），可以刪除',category:'測試',plan:to.plan,due:'',stage:'測試',scope:'測試',summary:'由法遵行事曆網站送出的測試任務。',todo:['確認任務出現在正確的計畫','確認後刪除這筆任務'],sources:[{label:'法遵行事曆',url:'https://auocorphr.github.io/compliance-calendar/'}]})
      .then(function(){say('流程已收到，請到「'+c+'」的計畫確認有沒有測試任務。')},function(e){say(e.message,true)}).then(function(){t.disabled=false})}
+  b.querySelectorAll('[data-c].tour-btn').forEach(function(x){x.onclick=function(){var code=x.previousElementSibling;
+    (navigator.clipboard?navigator.clipboard.writeText(code.textContent):Promise.reject()).then(function(){x.textContent='已複製';setTimeout(function(){x.textContent='複製'},1500)},function(){getSelection().selectAllChildren(code);say('無法自動複製，已幫你選取文字，請手動複製。',true)})}});
   $('[data-add]').onclick=function(){addPlan().querySelector('input').focus()};
   $('[data-save]').onclick=function(){if(save()&&done){close();done()}};
   $('[data-copy]').onclick=function(){if(!save())return;var c=btoa(unescape(encodeURIComponent(JSON.stringify({u:read(KEY_U),m:map()}))));
