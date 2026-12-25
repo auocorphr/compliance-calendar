@@ -21,7 +21,10 @@ a{color:#1D4ED8}a:hover{color:#1E3A8A}
 @media (max-width:760px){
 header>div:nth-child(2){display:none!important}
 header{padding:10px 14px!important;gap:10px!important}
-header>div:last-child>span{display:none}
+header>div:last-child>span,header [data-label]{display:none!important}
+header [data-feedback]{padding:0!important}
+header>div:last-child{gap:6px!important}
+@media (max-width:389px){header{padding:10px!important;gap:6px!important}header>div:last-child{gap:4px!important}header [data-tour="alerts"]{padding:4px 8px!important}}
 nav[aria-label]{position:sticky;top:0;z-index:5;flex:1 1 100%!important;max-width:none!important;border-right:0!important;border-bottom:1px solid #E3E6EA;padding:8px 10px!important;overflow-x:auto;-webkit-overflow-scrolling:touch}
 nav[aria-label]>div{flex-direction:row!important;gap:8px!important;width:max-content}
 nav[aria-label]>div>div{flex-direction:row!important;align-items:center;padding:4px!important;gap:2px!important}
@@ -49,6 +52,7 @@ main div[style*="repeat(5"]{grid-template-columns:repeat(2,minmax(0,1fr))!import
 <div style="flex: 1 1 240px; max-width: 420px; background: #1E293B; border-radius: 8px; padding: 8px 12px; font-size: 13px; color: #94A3B8">搜尋法令、提醒或員工…</div>
 <div style="margin-left: auto; display: flex; align-items: center; gap: 14px; font-size: 13px; color: #CBD5E1">
 <span>監控 14 個官方網站</span>
+<button type="button" data-feedback onClick="{{openFeedback}}" aria-haspopup="dialog" aria-label="提出需求或意見" title="提出需求或意見" style="min-width: 36px; height: 36px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 6px; background: transparent; color: #FDE68A; border: 1px solid #334155; border-radius: 999px; cursor: pointer; padding: 0 8px; font-family: inherit; font-size: 13px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M8.5 14.5A6 6 0 1 1 15.5 14.5c-.6.6-1 1.2-1 2v1.5h-5v-1.5c0-.8-.4-1.4-1-2z"></path></svg><span data-label>提需求</span></button>
 <button type="button" data-tour-open aria-label="使用引導" title="使用引導" style="width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; background: transparent; color: #CBD5E1; border: 1px solid #334155; border-radius: 999px; cursor: pointer; padding: 0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"></path></svg></button>
 <button type="button" data-theme-toggle aria-label="切換夜間模式" title="切換夜間模式" style="width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; background: transparent; color: #FDBA74; border: 1px solid #334155; border-radius: 999px; cursor: pointer; padding: 0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path></svg></button>
 <button type="button" data-tour="alerts" onClick="{{goAlert}}" style="background: #E11D48; color: #fff; border: 0; border-radius: 999px; padding: 4px 12px; min-height: 32px; font-weight: 500; font-family: inherit; font-size: 13px; cursor: pointer">{{unread}} 則新提醒</button>
@@ -363,6 +367,14 @@ main div[style*="repeat(5"]{grid-template-columns:repeat(2,minmax(0,1fr))!import
 <a href="https://github.com/auocorphr/compliance-calendar/edit/main/site/rr.csv" target="_blank" rel="noopener" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid #CBD5E1; background: #fff; color: #111827; font-size: 14px; text-decoration: none">編輯這張表</a>
 <span style="font-size: 12px; color: #6B7280">表格內容在 site/rr.csv，存檔後約 1 分鐘網站自動更新。Teams 通知實際發給誰，請用<a href="https://github.com/auocorphr/compliance-calendar/issues/new?template=notify-owner.yml" target="_blank" rel="noopener">通知對象表單</a>設定。</span>
 </div>
+<div style="border-top: 1px solid #E3E6EA; padding-top: 14px; display: flex; flex-direction: column; gap: 8px">
+<h2 style="margin: 0; font-size: 16px">意見回饋收件人（平台 Owner）</h2>
+<p style="margin: 0; font-size: 14px; overflow-wrap: anywhere">目前信箱：<b>{{feedbackTo}}</b></p>
+<div style="display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center">
+<a href="https://github.com/auocorphr/compliance-calendar/edit/main/site/feedback-email.txt" target="_blank" rel="noopener" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid #CBD5E1; background: #fff; color: #111827; font-size: 14px; text-decoration: none">修改收件信箱</a>
+<span style="font-size: 12px; color: #6B7280">使用者按右上角燈泡時，信會寄到這裡。存檔後約 1 分鐘自動更新。信箱會公開在網站上，建議用部門或共用信箱。</span>
+</div>
+</div>
 </section>
 </sc-if>
 <sc-if value="{{isWatch}}" hint-placeholder-val="{{ false }}">
@@ -478,12 +490,20 @@ main div[style*="repeat(5"]{grid-template-columns:repeat(2,minmax(0,1fr))!import
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { done: [false, false, false, false], task: {}, tab: 'alert', sub: false, cat: '全部', bill: null, alert: 'ass', seen: { ass: true }, rr: null, acat: '全部' };
+    this.state = { done: [false, false, false, false], task: {}, tab: 'alert', sub: false, cat: '全部', bill: null, alert: 'ass', seen: { ass: true }, rr: null, fb: { status: 'loading', to: '' }, acat: '全部' };
     // 權責分工表讀 site/rr.csv（第一列是欄位名稱），讀不到時用下方預設內容
     if (typeof fetch === 'function' && typeof location !== 'undefined' && /^https?:/.test(location.protocol)) {
       fetch('rr.csv?t=' + Date.now(), { cache: 'no-store' }).then((r) => r.ok ? r.text() : Promise.reject(r.status))
         .then((t) => { const rows = Component.csv(t); if (rows.length > 1) this.setState({ rr: rows }); }).catch(() => {});
+      // 意見回饋的收件信箱讀 site/feedback-email.txt，# 開頭的行是說明
+      this.fbReady = fetch('feedback-email.txt?t=' + Date.now(), { cache: 'no-store' }).then((r) => r.ok ? r.text() : Promise.reject(r.status))
+        .then((t) => { const to = Component.email(t); this.setState({ fb: { status: to ? 'ok' : 'unset', to } }); }).catch(() => this.setState({ fb: { status: 'error', to: '' } }));
     }
+  }
+  static email(text) {
+    const lines = text.replace(/^\uFEFF/, '').split(/\r?\n/).filter((l) => !/^\s*[#＃]/.test(l)).join('\n');
+    const m = lines.match(/[\w.+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+/);
+    return m ? m[0] : '';
   }
   static csv(text) {
     const rows = []; let row = [], cell = '', q = false;
@@ -737,7 +757,8 @@ class Component extends DCLogic {
       ['設定', 'owners', '通知對象設定', '各類法令由誰負責', '', 'M16 19v-1a4 4 0 0 0-8 0v1M12 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6'],
       ['設定', 'watch', '爬取監控需求', '要追蹤的網站與關鍵字', '', 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14M20 20l-4-4'],
       ['設定', 'https://github.com/auocorphr/compliance-calendar/edit/main/site/rr.csv', '編輯權責分工表 ↗', '到 GitHub 修改 R&R 表（site/rr.csv）', '', 'M14 4h6v6M20 4l-9 9M18 14v6H4V6h6'],
-      ['設定', 'https://github.com/auocorphr/compliance-calendar/issues/new?template=notify-owner.yml', '修改 Teams 通知對象 ↗', '到 GitHub 填表，約 1 分鐘生效', '', 'M14 4h6v6M20 4l-9 9M18 14v6H4V6h6']
+      ['設定', 'https://github.com/auocorphr/compliance-calendar/issues/new?template=notify-owner.yml', '修改 Teams 通知對象 ↗', '到 GitHub 填表，約 1 分鐘生效', '', 'M14 4h6v6M20 4l-9 9M18 14v6H4V6h6'],
+      ['設定', 'https://github.com/auocorphr/compliance-calendar/edit/main/site/feedback-email.txt', '修改意見回饋信箱 ↗', '到 GitHub 更新平台 Owner 的 email', '', 'M14 4h6v6M20 4l-9 9M18 14v6H4V6h6']
     ];
     const tabs = tdefs.map(([group, id, label, desc, badge, icon], i) => {
       const on = tab === id;
@@ -828,7 +849,13 @@ class Component extends DCLogic {
         todo: curDef.id === 'ass' ? labels : curDef.todo, sources: curDef.sources }, setTask);
     };
     const taskSent = !!sentAt && !taskState.busy && !taskState.error;
+    const fb = this.state.fb;
     return {
+      feedbackTo: fb.to || { loading: '讀取中…', error: '暫時讀不到，請重新整理' }[fb.status] || '還沒設定',
+      openFeedback: () => {
+        const page = (tdefs.find((d) => d[1] === tab) || [])[2] || '';
+        (this.fbReady || Promise.resolve()).then(() => window.ccFeedback && window.ccFeedback(this.state.fb, page));
+      },
       assOwner: OWNER['兵役與替代役'], assCc: ((rr.find((r) => r[0] === '兵役與替代役') || [])[ownerCol === 1 ? 2 : 1]) || '—',
       rrHead: rr[0].map((t) => ({ text: t })),
       rrRows: rr.slice(1).map((r) => ({ cells: rr[0].map((_, i) => ({ text: r[i] || '', bold: i === 0 ? '; font-weight: 500' : '' })) })),
