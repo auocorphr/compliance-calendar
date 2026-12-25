@@ -192,7 +192,8 @@ main div[style*="repeat(5"]{grid-template-columns:repeat(2,minmax(0,1fr))!import
 
 <div style="display: flex; flex-wrap: wrap; gap: 20px">
 <div style="flex: 1 1 280px">
-<h3 style="margin: 0 0 8px; font-size: 15px">處理清單</h3>
+<h3 style="margin: 0 0 4px; font-size: 15px">處理清單</h3>
+<p style="margin: 0 0 8px; font-size: 12px; line-height: 1.6; color: #6B7280">系統建議，請 owner 依實際流程在 Planner 調整。</p>
 <div style="display: flex; flex-direction: column; gap: 6px">
 <sc-for list="{{tasks}}" as="t" hint-placeholder-count="4">
 <label style="display: flex; gap: 10px; align-items: center; font-size: 14px; min-height: 36px; cursor: pointer">
@@ -251,7 +252,8 @@ main div[style*="repeat(5"]{grid-template-columns:repeat(2,minmax(0,1fr))!import
 <h1 style="margin: 0; font-size: 24px; line-height: 1.35">{{cur.title}}</h1>
 <p style="margin: 0; font-size: 14px; line-height: 1.7; color: #374151">{{cur.summary}}</p>
 
-<h3 style="margin: 0; font-size: 15px">處理清單</h3>
+<div><h3 style="margin: 0 0 4px; font-size: 15px">處理清單</h3>
+<p style="margin: 0; font-size: 12px; line-height: 1.6; color: #6B7280">系統建議，請 owner 依實際流程在 Planner 調整。</p></div>
 <ul style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; font-size: 14px">
 <sc-for list="{{cur.todo}}" as="t" hint-placeholder-count="3"><li>{{t.text}}</li></sc-for>
 </ul>
