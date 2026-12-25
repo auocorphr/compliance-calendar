@@ -215,7 +215,9 @@ function send(t,on){
   var to;function ready(){to=route(t.category);if(!to)return setup(ready,'「'+t.category+'」還沒選計畫，請在第 3 項選擇後儲存。');t.plan=to.plan;t.to=to.to;t.bucket=to.bucket;var at=sent()[t.id];at?again(at,go):go()}
   if(!valid(read(KEY_U)))return setup(ready);
   ready()}
-return {send:send,setup:function(){setup()},sentAt:function(id){return String(sent()[id]||'').replace(/[^0-9\/: ]/g,'')}};
+// 還沒做好的功能：按鈕加上 data-soon 就會跳出這個視窗
+function soon(){open('<h2 id="task-h">創作者還要想一下，晚點更新</h2><div class="task-row"><button type="button" class="tour-btn pri" data-x>知道了</button></div>').querySelector('[data-x]').focus()}
+return {send:send,soon:soon,setup:function(){setup()},sentAt:function(id){return String(sent()[id]||'').replace(/[^0-9\/: ]/g,'')}};
 })();
 '''
 feedback=r'''
@@ -250,6 +252,7 @@ function syncTheme(){var d=root.classList.contains('dark');document.querySelecto
 document.addEventListener('click',function(e){
   if(e.target.closest('[data-theme-toggle]')){var d=root.classList.toggle('dark');store(KEY_T,d?'dark':'light');syncTheme()}
   else if(e.target.closest('[data-tour-open]'))start();
+  else if(e.target.closest('[data-soon]'))window.ccTask.soon();
 });
 new MutationObserver(syncTheme).observe(document.getElementById('app'),{childList:true});syncTheme();
 

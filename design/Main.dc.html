@@ -102,7 +102,7 @@ main div[style*="repeat(5"]{grid-template-columns:repeat(2,minmax(0,1fr))!import
 </div>
 <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
 <code style="flex: 1 1 280px; background: #fff; border: 1px solid #E3E6EA; border-radius: 6px; padding: 8px 10px; font-size: 12px; overflow-wrap: anywhere">webcal://[YOUR-DOMAIN]/feeds/[私人代碼].ics</code>
-<button type="button" style="min-height: 36px; padding: 0 12px; border-radius: 8px; border: 0; background: #0F172A; color: #fff; font-family: inherit; font-size: 13px; cursor: pointer">複製連結</button>
+<button type="button" data-soon aria-haspopup="dialog" style="min-height: 36px; padding: 0 12px; border-radius: 8px; border: 0; background: #0F172A; color: #fff; font-family: inherit; font-size: 13px; cursor: pointer">複製連結</button>
 </div>
 <div style="color: #6B7280; font-size: 12px; line-height: 1.6">新的法令提醒、調整截止日與付薪日會自動同步到訂閱者的行事曆。連結是私人的，可隨時重設。</div>
 </div>
@@ -237,8 +237,8 @@ main div[style*="repeat(5"]{grid-template-columns:repeat(2,minmax(0,1fr))!import
 <button type="button" onClick="{{createTask}}" disabled="{{taskBusy}}" style="{{taskBtnStyle}}">{{taskBtnLabel}}</button>
 <p role="status" style="{{taskNoteStyle}}">{{taskNote}}</p>
 <button type="button" onClick="{{taskSetup}}" style="min-height: 44px; padding: 0 12px; border: 0; background: transparent; color: #4B5563; font-size: 13px; font-family: inherit; text-decoration: underline; cursor: pointer">Planner 連線設定</button>
-<button type="button" style="min-height: 44px; border-radius: 8px; border: 1px solid #CBD5E1; background: #fff; font-size: 14px; font-family: inherit; cursor: pointer">加到團隊行事曆</button>
-<button type="button" style="min-height: 44px; border-radius: 8px; border: 0; background: transparent; color: #4B5563; font-size: 14px; font-family: inherit; cursor: pointer">稍後提醒我</button>
+<button type="button" data-soon aria-haspopup="dialog" style="min-height: 44px; border-radius: 8px; border: 1px solid #CBD5E1; background: #fff; font-size: 14px; font-family: inherit; cursor: pointer">加到團隊行事曆</button>
+<button type="button" data-soon aria-haspopup="dialog" style="min-height: 44px; border-radius: 8px; border: 0; background: transparent; color: #4B5563; font-size: 14px; font-family: inherit; cursor: pointer">稍後提醒我</button>
 </div>
 </div>
 
