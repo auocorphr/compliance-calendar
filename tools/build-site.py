@@ -44,8 +44,8 @@ html.dark body{background:#0E1116}
 html.dark #app,html.dark #foot{filter:invert(1) hue-rotate(180deg) contrast(.9)}
 html.dark #app header{filter:invert(1) hue-rotate(180deg) contrast(1.11)}
 html.dark #foot{background:#F4F5F7}
-[data-theme-toggle]:hover,[data-tour-open]:hover{background:#1E293B!important}
-[data-theme-toggle]:focus-visible,[data-tour-open]:focus-visible,.tour-card button:focus-visible{outline:2px solid #FDBA74;outline-offset:2px}
+[data-theme-toggle]:hover,[data-tour-open]:hover,[data-feedback]:hover{background:#1E293B!important}
+[data-theme-toggle]:focus-visible,[data-tour-open]:focus-visible,[data-feedback]:focus-visible,.tour-card button:focus-visible{outline:2px solid #FDBA74;outline-offset:2px}
 html.dark [data-theme-toggle]{background:#1E293B!important;color:#FDE68A!important}
 .tour-ov{position:fixed;inset:0;z-index:1000}
 .tour-spot{position:fixed;border-radius:12px;box-shadow:0 0 0 9999px rgba(15,23,42,.62);transition:all .25s ease;pointer-events:none}
@@ -91,6 +91,9 @@ html.dark .task-box select{background:#0E1116;color:#F3F4F6;border-color:#475569
 .task-row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:8px}.task-box .tour-btn{min-height:44px}
 html.dark .task-box{background:#1A1F27;color:#F3F4F6}html.dark .task-box p{color:#CBD5E1}html.dark .task-box a{color:#93C5FD}
 html.dark .task-box input{background:#0E1116;color:#F3F4F6;border-color:#475569}html.dark .task-box .task-msg{color:#6EE7B7}html.dark .task-box .task-msg.bad{color:#FCA5A5}
+.fb-kinds{display:grid;gap:8px;margin-bottom:14px}.fb-kinds a{display:block;padding:10px 14px;border:1px solid #CBD5E1;border-radius:10px;text-decoration:none;color:#111827}.fb-kinds a:hover{border-color:#EA580C;background:#FFF7ED}
+.fb-kinds a:focus-visible{outline:2px solid #EA580C;outline-offset:2px}.fb-kinds b{display:block;font-size:15px}.fb-kinds span{font-size:13px;color:#4B5563}.task-box .fb-to{margin:0;overflow-wrap:anywhere}
+html.dark .task-box .fb-kinds a{color:#F3F4F6;border-color:#475569}html.dark .fb-kinds a:hover{background:#2A313C}html.dark .fb-kinds span{color:#CBD5E1}
 @media (max-width:760px){.tour-card{left:12px!important;right:12px;width:auto;bottom:max(12px,env(safe-area-inset-bottom));top:auto!important}}
 @media (prefers-reduced-motion:reduce){.tour-spot,.tour-card{transition:none}}
 </style>
@@ -202,6 +205,7 @@ function setup(done,note){
   fill();if(note)say(note,true);u.focus()}
 function again(at,yes){var b=open('<h2 id="task-h">這則已經送出過</h2><p>這個裝置在 '+at+' 送出過這則任務，再送一次可能會多出一筆。</p><div class="task-row"><button type="button" class="tour-btn pri" data-x>不用了</button><button type="button" class="tour-btn" data-yes>再送一次</button></div>');
   b.querySelector('[data-x]').focus();b.querySelector('[data-yes]').onclick=function(){close();yes()}}
+window.ccDialog=open;
 var busy={};
 function send(t,on){
   if(busy[t.id])return;
@@ -214,6 +218,29 @@ function send(t,on){
 // 還沒做好的功能：按鈕加上 data-soon 就會跳出這個視窗
 function soon(){open('<h2 id="task-h">創作者還要想一下，晚點更新</h2><div class="task-row"><button type="button" class="tour-btn pri" data-x>知道了</button></div>').querySelector('[data-x]').focus()}
 return {send:send,soon:soon,setup:function(){setup()},sentAt:function(id){return String(sent()[id]||'').replace(/[^0-9\/: ]/g,'')}};
+})();
+'''
+feedback=r'''
+// 燈泡：用使用者自己的 email 程式寄意見給平台 Owner。信箱來自 site/feedback-email.txt。
+window.ccFeedback=(function(){
+var EDIT='https://github.com/auocorphr/compliance-calendar/edit/main/site/feedback-email.txt',SITE='https://auocorphr.github.io/compliance-calendar/';
+// Windows 的 mailto 網址太長會打不開（約 2,000 字元），中文編碼後一個字佔 9 字元，範本要保持簡短
+var KINDS=[
+ ['新需求','我想要一個新功能或新法令',['我想要：','用在什麼情況：','希望什麼時候有：']],
+ ['問題回報','資料有誤或畫面不正常',['遇到的問題：','正確應該是：']],
+ ['其他建議','任何想法都可以',['我的想法：']]];
+function mail(k,page){return {subject:'【法遵行事曆】'+k[0]+'：',body:k[2].map(function(l){return l+'\r\n\r\n'}).join('')+'---\r\n頁面：'+page+'\r\n'+SITE}}
+return function(fb,page){
+  if(!fb.to){
+    var bad=fb.status==='error';
+    window.ccDialog('<h2 id="task-h">'+(bad?'暫時讀不到收件信箱':'還沒設定收件人')+'</h2><p>'+(bad?'請重新整理頁面後再試一次。':'平台 Owner 的信箱設定好之後，就可以從這裡寄出需求和意見。')+'</p><div class="task-row"><button type="button" class="tour-btn pri" data-x>知道了</button>'+
+      (bad?'':'<a href="'+EDIT+'" target="_blank" rel="noopener">我是管理者，前往設定</a>')+'</div>').querySelector('[data-x]').focus();return}
+  var b=window.ccDialog('<h2 id="task-h">有需求或想法嗎？</h2><p>選一種類型，會開啟你的 email 並帶好收件人和格式，填完寄出即可。</p><div class="fb-kinds">'+
+    KINDS.map(function(k){var m=mail(k,page);return '<a href="mailto:'+fb.to+'?subject='+encodeURIComponent(m.subject)+'&amp;body='+encodeURIComponent(m.body)+'"><b>'+k[0]+'</b><span>'+k[1]+'</span></a>'}).join('')+
+    '</div><p class="fb-to">email 沒有開啟的話，請直接寄到：<br><b>'+fb.to+'</b></p><p class="task-msg" role="status"></p><div class="task-row"><button type="button" class="tour-btn" data-copy>複製信箱</button><button type="button" class="tour-btn" data-x>關閉</button></div>');
+  b.querySelector('[data-copy]').onclick=function(){var msg=b.querySelector('.task-msg');
+    (navigator.clipboard?navigator.clipboard.writeText(fb.to):Promise.reject()).then(function(){msg.textContent='已複製信箱。'},function(){getSelection().selectAllChildren(b.querySelector('.fb-to b'));msg.textContent='無法自動複製，已幫你選取信箱，請手動複製。'})};
+  b.querySelector('.fb-kinds a').focus()};
 })();
 '''
 ui=r'''
@@ -234,6 +261,7 @@ var STEPS=[
  {s:'nav',t:'功能頁簽',d:'分成「總覽」「法令追蹤」「設定」三區。電腦版在左側；手機版在頂部，可以左右滑動切換。'},
  {s:'main',t:'內容區',d:'顯示目前頁簽的內容，例如行事曆、法令異動提醒、法案進度。每則都附政府官方來源連結。'},
  {s:'alerts',t:'新提醒',d:'有新的法令異動時會顯示在這裡，點一下直接看提醒內容與需要調整的項目。'},
+ {s:'feedback',sel:'[data-feedback]',t:'提出需求或意見',d:'有想要的功能、想追蹤的法令，或發現資料有誤，點燈泡就能寄 email 給平台 Owner。'},
  {s:'theme',sel:'[data-theme-toggle]',t:'夜間模式',d:'點太陽圖示切換日間與夜間模式，網站會記住你的選擇。'},
  {s:'help',sel:'[data-tour-open]',t:'隨時再看一次',d:'引導關閉後不會再自動出現。之後想再看，點這個問號就可以重新開始。'}
 ];
@@ -304,6 +332,7 @@ out=f'''<!DOCTYPE html>
 <div id="app"></div>
 <p id="foot" style="margin:0;padding:12px 24px;font:12px 'Noto Sans TC',system-ui,sans-serif;color:#6B7280;background:#F4F5F7">資料整理自政府官方網站（勞動部、勞保局、職安署、衛福部、財政部、內政部役政司、全國法規資料庫、總統府公報），最後更新 2026/12/24。每則均附官方連結。</p>
 <script>{task}</script>
+<script>{feedback}</script>
 <script>{runtime}</script>
 <script>{ui}</script>
 </body>
