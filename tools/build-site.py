@@ -75,9 +75,9 @@ html.dark .tour-dots i{background:#475569}
 .task-box h2{margin:0 0 6px;font-size:17px}.task-box p{margin:0 0 12px;color:#374151}.task-box label{font-weight:500}
 .task-box input{width:100%;box-sizing:border-box;min-height:44px;margin:4px 0 8px;padding:0 12px;border:1px solid #94A3B8;border-radius:8px;font:16px system-ui,sans-serif;background:#fff;color:#111827}
 .task-box .task-msg{min-height:22px;color:#047857}.task-box .task-msg.bad{color:#B91C1C}
-.task-box:has([data-cats]){width:min(680px,100%)}
+.task-box:has([data-cats]){width:min(780px,100%)}
 .task-box h3{margin:18px 0 4px;font-size:15px}.task-box select{min-height:44px;min-width:0;box-sizing:border-box;border:1px solid #94A3B8;border-radius:8px;padding:0 8px;font:16px 'Noto Sans TC',system-ui,sans-serif;background:#fff;color:#111827}
-.task-plan,.task-cat{display:grid;gap:4px 8px;align-items:center;margin-bottom:8px}.task-plan{grid-template-columns:1fr 1.6fr auto}.task-cat{grid-template-columns:1.1fr 1.2fr 1.6fr auto}
+.task-plan,.task-cat{display:grid;gap:4px 8px;align-items:center;margin-bottom:8px}.task-plan{grid-template-columns:1fr 1.6fr auto}.task-cat{grid-template-columns:1.1fr 1.2fr 1.5fr auto}[data-cats]:not(.multi) select{display:none}[data-cats].multi .task-cat{grid-template-columns:1fr 1fr 1fr 1.2fr auto}
 .task-plan input,.task-cat input{margin:0;min-width:0}.task-cat b{font-weight:500}
 .task-guide{border:1px solid #CBD5E1;border-radius:10px;padding:0 14px;margin:4px 0 0!important}.task-guide[open]{padding-bottom:14px}
 .task-guide ol{margin:0 0 12px;padding-left:22px}.task-guide li{margin:0 0 8px}.task-guide ul{list-style:none;margin:8px 0 0;padding:0}
@@ -86,7 +86,7 @@ html.dark .tour-dots i{background:#475569}
 html.dark .task-guide,html.dark .task-f{border-color:#475569}html.dark .task-tip{background:#2A313C}html.dark .task-guide code{background:#0E1116}
 .task-foot{position:sticky;bottom:-20px;background:inherit;padding:10px 0 12px;border-top:1px solid #E3E6EA;margin-top:12px}.task-box .task-foot p{margin:0}
 .task-box details{margin-top:4px}.task-box summary{min-height:44px;line-height:44px;cursor:pointer}
-@media (max-width:760px){.task-plan{grid-template-columns:1fr auto}.task-plan [data-l]{grid-column:1/-1;grid-row:2}.task-cat{grid-template-columns:1fr auto;border-bottom:1px solid #E3E6EA;padding-bottom:10px}.task-cat select{grid-column:1/-1;grid-row:2}.task-cat input{grid-column:1/-1;grid-row:3}}
+@media (max-width:760px){.task-plan{grid-template-columns:1fr auto}.task-plan [data-l]{grid-column:1/-1;grid-row:2}.task-cat,[data-cats].multi .task-cat{grid-template-columns:1fr auto;border-bottom:1px solid #E3E6EA;padding-bottom:10px}.task-cat select,.task-cat input{grid-column:1/-1}.task-cat button{grid-column:2;grid-row:1}}
 html.dark .task-box select{background:#0E1116;color:#F3F4F6;border-color:#475569}
 .task-row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:8px}.task-box .tour-btn{min-height:44px}
 html.dark .task-box{background:#1A1F27;color:#F3F4F6}html.dark .task-box p{color:#CBD5E1}html.dark .task-box a{color:#93C5FD}
@@ -110,15 +110,16 @@ function map(){var m;try{m=JSON.parse(read(KEY_M))}catch(e){}m=m||{};return {pla
 function planId(v){v=v.trim();var m=v.match(/(?:\/plan\/|\/PlanViews\/|planId(?:=|%3D))([\w-]{28})(?![\w-])/i)||v.match(/^([\w-]{28})$/);return m?m[1]:''}
 function mails(v){var bad=[],out=[];v.split(/[;；,，、\n]+/).forEach(function(x){x=x.trim();if(!x)return;var m=x.match(/<([^<>]+)>/),a=(m?m[1]:x).trim();
   if(!/^[^@\s<>]+@[^@\s<>]+\.[^@\s<>]+$/.test(a))bad.push(x);else if(out.indexOf(a)<0)out.push(a)});return {to:out.join(';'),bad:bad}}
-// 沒設定任何計畫時回傳空物件（沿用流程內寫死的計畫）；有設定但這個分類沒選時回傳 null
-function route(cat){var m=map(),c=m.cats[cat]||{};if(!m.plans.length)return {};
-  var id=c.plan||(m.plans.length===1?m.plans[0].id:'');return id?{plan:id,to:c.to||null}:null}
+// 沒設定任何計畫時 plan 為 null（計畫固定在流程裡）；有多個計畫但這個分類沒選時回傳 null
+// 貯體沒填就用分類名稱，流程找不到同名貯體時任務會放在「沒有貯體」
+function route(cat){var m=map(),c=m.cats[cat]||{},id=c.plan||(m.plans.length===1?m.plans[0].id:'');
+  if(m.plans.length&&!id)return null;return {plan:id||null,to:c.to||null,bucket:c.bucket||cat}}
 function cut(s,n){return s.length>n?s.slice(0,n-1)+'…':s}
 function payload(t){
   var notes=[t.summary,'分類：'+t.category,'階段：'+t.stage,'影響範圍：'+t.scope,'官方來源：\n'+t.sources.map(function(s){return s.label+' '+s.url}).join('\n')].filter(Boolean).join('\n\n');
   return {type:'message',attachments:[{contentType:'application/vnd.microsoft.card.adaptive',contentUrl:null,content:{
     $schema:'http://adaptivecards.io/schemas/adaptive-card.json',type:'AdaptiveCard',version:'1.2',body:[{type:'TextBlock',text:t.title,wrap:true}],
-    task:{id:t.id,title:cut('【法遵】'+t.title,250),category:t.category,plan:t.plan||null,assignees:t.to||null,due:t.due?t.due+'T10:00:00Z':null,notes:notes,
+    task:{id:t.id,title:cut('【法遵】'+t.title,250),category:t.category,plan:t.plan||null,assignees:t.to||null,bucket:t.bucket||null,due:t.due?t.due+'T10:00:00Z':null,notes:notes,
       checklist:t.todo.slice(0,20).map(function(x,i){return {id:String(i+1),title:cut(x,100),isChecked:false}})}}}]}}
 function post(t){
   var c=new AbortController(),timer=setTimeout(function(){c.abort()},20000);
@@ -139,12 +140,14 @@ function T(k){return "triggerBody()?['attachments']?[0]?['content']?['task']?['"
 function field(name,how,expr,star){return '<li class="task-f"><b>'+(star?'★ ':'')+name+'</b><span>'+how+'</span>'+(expr?'<code>'+expr+'</code><button type="button" class="tour-btn" data-c aria-label="複製 '+name+' 的運算式">複製</button>':'')+'</li>'}
 function guide(){var CUSTOM='點開選單，選 <b>Enter custom value</b>，再按 <b>fx</b> 貼上';
   return '<details class="task-guide"'+(read(KEY_U)?'':' open')+'><summary>怎麼建立流程、取得網址</summary>'+
-   '<p class="task-tip"><b>已經有流程的人：</b>只要改「Create a task」裡標 ★ 的兩格，清掉原本的內容再貼上，然後按 Save。Bucket Id 請留空。</p>'+
+   '<p class="task-tip"><b>已經有流程的人：</b>只要補上標 ★ 的項目：多加 List buckets、Filter array 兩個動作，再改 Create a task 的兩格，然後按 Save。原本的 Plan Id 可以不動。</p>'+
    '<ol><li>用電腦開 <a href="https://make.powerautomate.com" target="_blank" rel="noopener">Power Automate</a>，選 <b>Create</b> → <b>Automated cloud flow</b>，按 <b>Skip</b>。</li>'+
    '<li>新增觸發程序，搜尋 <code>webhook</code>，選 Microsoft Teams 的 <b>When a Teams webhook request is received</b>。找不到時，從 Teams 的「工作流程」新增，開始條件選「收到 Webhook 要求時」，再選「使用 Power Automate 建置以查看更多動作」。</li>'+
    '<li><b>Who can trigger the flow?</b> 改成 <b>Anyone</b>（任何人）。</li>'+
+   '<li>★ 在 Create a task <b>前面</b>按 ＋ 新增動作，搜尋 Planner，選 <b>List buckets</b>，用來找出計畫裡的貯體。<ul>'+field('Group Id、Plan Id','和下面的 Create a task 填一樣的內容')+'</ul></li>'+
+   '<li>★ 接著新增動作 <b>Filter array</b>，用貯體名稱找出對應的那一個。<ul>'+field('From','按 <b>fx</b> 貼上',"body('List_buckets')?['value']")+field('Filter Query 左邊','按 <b>fx</b> 貼上。中間選 <b>is equal to</b>',"item()?['name']")+field('Filter Query 右邊','按 <b>fx</b> 貼上',T('bucket'))+'</ul></li>'+
    '<li>按 ＋ 新增動作，搜尋 Planner，選 <b>Create a task</b>，填這些欄位。看不到的欄位在 <b>Advanced parameters</b> 勾選。<ul>'+
-     field('Group Id','從選單選任一個你所屬的團隊')+field('Plan Id',CUSTOM,T('plan'),true)+field('Title','按 <b>fx</b> 貼上',T('title'))+field('Due Date Time','按 <b>fx</b> 貼上',T('due'))+field('Assigned User Ids','按 <b>fx</b> 貼上',T('assignees'),true)+'</ul></li>'+
+     field('Group Id','從選單選任一個你所屬的團隊')+field('Plan Id','只用一個計畫：直接從選單選。要分到不同計畫：'+CUSTOM,T('plan'))+field('Title','按 <b>fx</b> 貼上',T('title'))+field('Due Date Time','按 <b>fx</b> 貼上',T('due'))+field('Bucket Id',CUSTOM+'。原本有內容的話先清掉',"first(body('Filter_array'))?['id']",true)+field('Assigned User Ids','按 <b>fx</b> 貼上',T('assignees'),true)+'</ul></li>'+
    '<li>再新增動作 <b>Update task details</b>，填這些欄位。<ul>'+
      field('Task Id','把選單捲到最底，選 <b>Enter custom value</b>，再按 <b>fx</b> 貼上。不要選清單裡的名稱',"outputs('Create_a_task')?['body/id']")+field('Description','按 <b>fx</b> 貼上',T('notes'))+field('Checklist','先按欄位右側圖示切換成輸入整個陣列，再按 <b>fx</b> 貼上',T('checklist'))+'</ul></li>'+
    '<li>按 <b>Save</b>，點開第一格觸發程序，複製網址，貼到上面的「流程網址」。</li></ol>'+
@@ -152,8 +155,8 @@ function guide(){var CUSTOM='點開選單，選 <b>Enter custom value</b>，再�
 function setup(done,note){
   var b=open('<h2 id="task-h">Planner 連線設定</h2><p>每個裝置設定一次，之後每則法令都直接按按鈕。這些設定只存在這個瀏覽器，不會放到公開網站。</p>'+
    '<h3>1. 流程網址</h3><input id="task-u" type="password" autocomplete="off" spellcheck="false" aria-label="流程網址" placeholder="https://…">'+guide()+
-   '<h3>2. Planner 計畫</h3><p>每個頻道的計畫貼一次連結。在計畫名稱旁按「⋯」，選「複製計畫的連結」。</p><div data-plans></div><button type="button" class="tour-btn" data-add>＋ 新增計畫</button>'+
-   '<h3>3. 各分類放到哪個計畫、指派給誰</h3><p>信箱填 Teams 登入帳號，多人用分號分開。只有一個計畫時不用選。「測試」會在該計畫建立一筆沒有負責人的任務，不會通知窗口。</p><div data-cats></div>'+
+   '<h3>2. Planner 計畫（選填）</h3><p>所有任務都放同一個計畫，而且已經在流程的 Plan Id 選好的話，這裡留空。要分到不同計畫時才填：在計畫名稱旁按「⋯」，選「複製計畫的連結」貼上。</p><div data-plans></div><button type="button" class="tour-btn" data-add>＋ 新增計畫</button>'+
+   '<h3>3. 各分類的貯體和窗口</h3><p>貯體名稱要和 Planner 上的完全一樣，留空就找和分類同名的貯體。信箱填 Teams 登入帳號，多人用分號分開。「測試」會建立一筆沒有負責人的任務，不會通知窗口。</p><div data-cats></div>'+
    '<div class="task-foot"><p class="task-msg" role="status"></p><div class="task-row"><button type="button" class="tour-btn pri" data-save>儲存</button><button type="button" class="tour-btn" data-x>關閉</button></div></div>'+
    '<details><summary>搬到其他裝置，或清除設定</summary><p>設定碼包含流程網址和窗口信箱，請只傳給自己或負責的同事。</p><div class="task-row"><button type="button" class="tour-btn" data-copy>複製設定碼</button><button type="button" class="tour-btn" data-clear>清除這個裝置的設定</button></div>'+
    '<input data-code autocomplete="off" spellcheck="false" aria-label="設定碼" placeholder="在這裡貼上設定碼"><button type="button" class="tour-btn" data-load>套用設定碼</button></details>');
@@ -164,28 +167,28 @@ function setup(done,note){
     d.querySelector('[data-n]').value=p?p.name:'';d.querySelector('[data-l]').value=p?p.id:'';
     d.oninput=options;d.querySelector('button').onclick=function(){d.remove();options()};plans.appendChild(d);return d}
   function readPlans(){return [].map.call(plans.children,function(d){return {name:d.querySelector('[data-n]').value.trim(),raw:d.querySelector('[data-l]').value.trim(),id:planId(d.querySelector('[data-l]').value)}}).filter(function(p){return p.name||p.raw})}
-  function options(){var ps=readPlans().filter(function(p){return p.id});cats.querySelectorAll('select').forEach(function(s){var v=s.value||s.dataset.v;s.textContent='';
+  function options(){var ps=readPlans().filter(function(p){return p.id});cats.classList.toggle('multi',ps.length>1);cats.querySelectorAll('select').forEach(function(s){var v=s.value||s.dataset.v;s.textContent='';
     s.add(new Option(ps.length===1?(ps[0].name||'唯一的計畫'):'選擇計畫',''));if(ps.length>1)ps.forEach(function(p,i){s.add(new Option(p.name||'計畫 '+(i+1),p.id))});s.value=v;if(s.selectedIndex<0)s.value='';s.dataset.v=v})}
   function fill(){var m=map();u.value=read(KEY_U);plans.textContent='';cats.textContent='';m.plans.forEach(addPlan);if(!m.plans.length)addPlan();
     CATS.forEach(function(c){var x=m.cats[c]||{},d=document.createElement('div');d.className='task-cat';d.dataset.c=c;
-      d.innerHTML='<b></b><select></select><input autocomplete="off" spellcheck="false" placeholder="窗口信箱"><button type="button" class="tour-btn">測試</button>';
+      d.innerHTML='<b></b><select></select><input data-b autocomplete="off" spellcheck="false"><input data-m autocomplete="off" spellcheck="false" placeholder="窗口信箱"><button type="button" class="tour-btn">測試</button>';
       d.querySelector('b').textContent=c;var s=d.querySelector('select');s.setAttribute('aria-label',c+'的計畫');s.dataset.v=x.plan||'';s.onchange=function(){s.dataset.v=s.value};
-      var i=d.querySelector('input');i.setAttribute('aria-label',c+'的窗口信箱');i.value=x.to||'';
+      var i=d.querySelector('[data-m]'),k=d.querySelector('[data-b]');i.setAttribute('aria-label',c+'的窗口信箱');i.value=x.to||'';k.setAttribute('aria-label',c+'的貯體名稱');k.placeholder='貯體：'+c;k.value=x.bucket||'';
       var t=d.querySelector('button');t.setAttribute('aria-label','測試'+c);t.onclick=function(){test(c,t)};cats.appendChild(d)});options()}
   function save(){
     if(!valid(u.value.trim())){say('流程網址不對，請貼上 Power Automate 觸發程序產生的完整網址。',true);return false}
     var ps=readPlans(),wrong=ps.filter(function(p){return !p.id})[0],m={plans:[],cats:{}},err='';
     if(wrong){say('「'+(wrong.name||'未命名')+'」的計畫連結認不出來，請重新複製計畫連結。',true);return false}
     m.plans=ps.map(function(p,i){return {name:p.name||'計畫 '+(i+1),id:p.id}});
-    cats.querySelectorAll('.task-cat').forEach(function(d){var e=mails(d.querySelector('input').value);if(e.bad.length&&!err)err='「'+d.dataset.c+'」的信箱格式不對：'+e.bad.join('、');
-      m.cats[d.dataset.c]={plan:d.querySelector('select').value,to:e.to}});
+    cats.querySelectorAll('.task-cat').forEach(function(d){var e=mails(d.querySelector('[data-m]').value);if(e.bad.length&&!err)err='「'+d.dataset.c+'」的信箱格式不對：'+e.bad.join('、');
+      m.cats[d.dataset.c]={plan:d.querySelector('select').value,to:e.to,bucket:d.querySelector('[data-b]').value.trim()}});
     if(err){say(err,true);return false}
     if(!write(KEY_U,u.value.trim())||!write(KEY_M,JSON.stringify(m))){say('這個瀏覽器不允許儲存設定，可能是無痕模式。',true);return false}
     say('已儲存在這個裝置。');return true}
-  function test(c,t){if(!save())return;var to=route(c);if(!to||!to.plan)return say('請先貼上計畫連結，並幫「'+c+'」選擇計畫。',true);
+  function test(c,t){if(!save())return;var to=route(c);if(!to)return say('請先幫「'+c+'」選擇計畫。',true);
     t.disabled=true;say('送出中…');
-    post({id:'test',title:'連線測試（'+c+'），可以刪除',category:'測試',plan:to.plan,due:'',stage:'測試',scope:'測試',summary:'由法遵行事曆網站送出的測試任務。',todo:['確認任務出現在正確的計畫','確認後刪除這筆任務'],sources:[{label:'法遵行事曆',url:'https://auocorphr.github.io/compliance-calendar/'}]})
-     .then(function(){say('流程已收到，請到「'+c+'」的計畫確認有沒有測試任務。')},function(e){say(e.message,true)}).then(function(){t.disabled=false})}
+    post({id:'test',title:'連線測試（'+c+'），可以刪除',category:'測試',plan:to.plan,bucket:to.bucket,due:'',stage:'測試',scope:'測試',summary:'由法遵行事曆網站送出的測試任務。',todo:['確認任務出現在正確的計畫和貯體','確認後刪除這筆任務'],sources:[{label:'法遵行事曆',url:'https://auocorphr.github.io/compliance-calendar/'}]})
+     .then(function(){say('流程已收到，請到 Planner 的「'+to.bucket+'」貯體確認有沒有測試任務。')},function(e){say(e.message,true)}).then(function(){t.disabled=false})}
   b.querySelectorAll('[data-c].tour-btn').forEach(function(x){x.onclick=function(){var code=x.previousElementSibling;
     (navigator.clipboard?navigator.clipboard.writeText(code.textContent):Promise.reject()).then(function(){x.textContent='已複製';setTimeout(function(){x.textContent='複製'},1500)},function(){getSelection().selectAllChildren(code);say('無法自動複製，已幫你選取文字，請手動複製。',true)})}});
   $('[data-add]').onclick=function(){addPlan().querySelector('input').focus()};
@@ -205,7 +208,7 @@ function send(t,on){
   function go(){if(busy[t.id])return;busy[t.id]=1;on({busy:true});
     post(t).then(function(){var s=sent(),d=new Date();s[t.id]=(d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');write(KEY_S,JSON.stringify(s));delete busy[t.id];on({})},
       function(e){delete busy[t.id];on({error:e.message})})}
-  var to;function ready(){to=route(t.category);if(!to)return setup(ready,'「'+t.category+'」還沒選計畫，請在第 3 項選擇後儲存。');t.plan=to.plan;t.to=to.to;var at=sent()[t.id];at?again(at,go):go()}
+  var to;function ready(){to=route(t.category);if(!to)return setup(ready,'「'+t.category+'」還沒選計畫，請在第 3 項選擇後儲存。');t.plan=to.plan;t.to=to.to;t.bucket=to.bucket;var at=sent()[t.id];at?again(at,go):go()}
   if(!valid(read(KEY_U)))return setup(ready);
   ready()}
 return {send:send,setup:function(){setup()},sentAt:function(id){return String(sent()[id]||'').replace(/[^0-9\/: ]/g,'')}};
