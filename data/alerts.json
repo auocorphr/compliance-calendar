@@ -1,5 +1,5 @@
 {
-  "_說明": "法令異動清單。爬蟲偵測到官方公告或法案進度變動時寫入這裡；也可以手動新增。同一則的 stage 改變時會再通知一次。來源只能用政府網站。",
+  "_說明": "法令異動清單。爬蟲偵測到官方公告或法案進度變動時寫入這裡；也可以手動新增。同一則的 stage 改變時會再通知一次。來源只能用政府網站。分類不互斥：category 是主分類，跨多個分類時另加 categories 陣列（第一個等於 category）。",
   "alerts": [
     {
       "id": "dca-15536",
@@ -29,6 +29,10 @@
       "id": "mol-gender-equality-1151202",
       "title": "性平法新制：產假 14 週、陪產檢及陪產假 14 日、育兒假 60 日",
       "category": "工時與假勤",
+      "categories": [
+        "工時與假勤",
+        "職場平權與申訴"
+      ],
       "stage": "總統公布",
       "scope": "全體員工",
       "agency": "勞動部",
@@ -42,6 +46,10 @@
       "id": "bli-insured-salary-116",
       "title": "勞保、職保、勞退分級表 116/1/1 起第 1 級調為 30,900 元",
       "category": "社會保險",
+      "categories": [
+        "社會保險",
+        "退休與年金"
+      ],
       "stage": "已發布",
       "scope": "投保薪資 30,300 元以下的員工",
       "agency": "勞動部勞工保險局",
@@ -54,6 +62,10 @@
       "id": "mol-esi-1151203",
       "title": "就保新制：投保薪資上限提高至 50,600 元，育兒留停津貼 6+3 個月",
       "category": "社會保險",
+      "categories": [
+        "社會保險",
+        "工時與假勤"
+      ],
       "stage": "子法預告",
       "scope": "月薪 45,800 元以上的員工",
       "agency": "勞動部",
@@ -91,6 +103,10 @@
       "id": "osha-osh-act-1150701",
       "title": "職安法新制已施行：雇主須建立職場霸凌防治機制",
       "category": "職場平權與申訴",
+      "categories": [
+        "職場平權與申訴",
+        "職業安全衛生"
+      ],
       "stage": "已施行",
       "scope": "全體員工",
       "agency": "勞動部職業安全衛生署",
@@ -115,6 +131,11 @@
       "id": "mof-tax-116",
       "title": "116 年度綜所稅免稅額、扣除額與課稅級距不調整",
       "category": "稅務與扣繳",
+      "categories": [
+        "稅務與扣繳",
+        "工資與薪酬",
+        "退休與年金"
+      ],
       "stage": "已公告",
       "scope": "全體員工",
       "agency": "財政部",
@@ -122,6 +143,110 @@
       "effective": "2027-01-01",
       "summary": "CPI 漲幅 1.87% 未達 3% 門檻，免稅額、標準扣除額、薪資所得特別扣除額與課稅級距均不調整。薪資扣繳設定不需變更。",
       "source": "https://www.mof.gov.tw/singlehtml/384fb3077bb349ea973e7fc6f13b6974?cntId=96d53b8c8d8b4d16954e5d2ffb460107"
+    },
+    {
+      "id": "mof-tax-substitute-service",
+      "title": "替代役薪俸課稅與免稅：薪額、專業加給要課稅，管理加給、主副食費免稅",
+      "category": "稅務與扣繳",
+      "categories": [
+        "稅務與扣繳",
+        "兵役與替代役"
+      ],
+      "stage": "現行規定",
+      "scope": "研發與產業訓儲替代役第 1、2 階段；第 3 階段由企業扣繳",
+      "agency": "財政部、內政部役政司",
+      "published": "2012-07-10",
+      "effective": "2012-01-01",
+      "summary": "替代役薪俸並非全部免稅。依內政部役政司引用財政部 101/7/10 函附表，第 1、2 階段的應稅項目為薪額、專業加給、地域加給、交通津貼，以及年終獎金（管理加給部分除外）；免稅項目為管理加給、主副食費、住宿津貼，以及年終獎金中的管理加給部分。115/7/1 起每月調增的 2,000 元屬專業加給，因此要課稅。第 3 階段役男與用人單位有僱傭關係，薪資由企業在給付時依規定扣繳。上述說明只涵蓋政府給付的薪餉，沒有說明第 2 階段企業自行補差額的扣繳方式。",
+      "source": "https://dca.moi.gov.tw/chaspx/Faq_Detail.aspx?web=85&id=13563"
+    },
+    {
+      "id": "mof-tax-meal",
+      "title": "員工伙食費每月 3,000 元以內免計入薪資所得",
+      "category": "稅務與扣繳",
+      "categories": [
+        "稅務與扣繳",
+        "福利與獎酬"
+      ],
+      "stage": "現行規定",
+      "scope": "領有伙食津貼或由公司供餐的員工",
+      "agency": "財政部",
+      "published": "2023-12-11",
+      "effective": "2023-01-01",
+      "summary": "依營利事業所得稅查核準則第 88 條，一般營利事業的員工伙食費每人每月最高 3,000 元，加班誤餐費也算在內。按月定額發給伙食代金者，超過 3,000 元的部分應轉列員工薪資所得。",
+      "source": "https://law-out.mof.gov.tw/LawContent.aspx?id=FL006027"
+    },
+    {
+      "id": "mof-tax-overtime",
+      "title": "加班費在勞基法標準內免稅：平日每月 46 小時",
+      "category": "稅務與扣繳",
+      "categories": [
+        "稅務與扣繳",
+        "工資與薪酬",
+        "工時與假勤"
+      ],
+      "stage": "現行規定",
+      "scope": "領有加班費的員工",
+      "agency": "財政部",
+      "summary": "在勞基法第 24 條、第 32 條限度內領取的加班費免納所得稅，平日延長工時每月以 46 小時為限；符合第 32 條第 2 項但書及第 3 項者，每月上限 54 小時、每 3 個月 138 小時。國定假日、例假日、特別休假日的加班費，符合勞基法標準者免稅，時數不計入每月平日延長工時。超過的部分併入薪資所得課稅。不論有無加班都按月定額發給的「加班費」視為津貼，不適用免稅。",
+      "source": "https://www.etax.nat.gov.tw/etwmain/tax-info/understanding/tax-q-and-a/national/individual-income-tax/taxation-scope/which-income/7jOz7Dr"
+    },
+    {
+      "id": "mof-tax-group-insurance",
+      "title": "團體保險每人每月 2,000 元以內免計入薪資所得",
+      "category": "稅務與扣繳",
+      "categories": [
+        "稅務與扣繳",
+        "福利與獎酬"
+      ],
+      "stage": "現行規定",
+      "scope": "由公司負擔團體保險的員工",
+      "agency": "財政部",
+      "summary": "依營利事業所得稅查核準則第 83 條，公司為員工投保團體壽險、健康保險、傷害保險及年金保險，由公司負擔保費，並以公司或員工及其家屬為受益人者，每人每月保費合計 2,000 元以內免視為員工薪資所得。超過部分視為對員工的補助，應轉列薪資所得並列單申報。",
+      "source": "https://www.etax.nat.gov.tw/etwmain/tax-info/understanding/tax-q-and-a/national/profit-seeking-enterprise-income-tax/operating-expense-calculation/Ye1Z8OE"
+    },
+    {
+      "id": "mof-tax-travel",
+      "title": "國內出差膳雜費：主管每日 700 元、其他員工 600 元以內免計入薪資",
+      "category": "稅務與扣繳",
+      "categories": [
+        "稅務與扣繳",
+        "福利與獎酬"
+      ],
+      "stage": "現行規定",
+      "scope": "有國內出差的員工",
+      "agency": "財政部",
+      "summary": "所得稅法第 14 條規定，為雇主執行職務支領的差旅費、日支費不超過規定標準者，不計入薪資所得。依查核準則第 74 條，國內出差膳雜費標準為董事長、總經理、經理、廠長每人每日 700 元，其他職員 600 元。超過標準的部分屬薪資所得，應列單申報。",
+      "source": "https://www.etax.nat.gov.tw/etwmain/tax-info/understanding/tax-q-and-a/national/profit-seeking-enterprise-income-tax/operating-expense-calculation/vKzovqZ"
+    },
+    {
+      "id": "mof-tax-welfare",
+      "title": "職福會補助免扣繳、列為其他所得；全員可參加的旅遊免計所得",
+      "category": "稅務與扣繳",
+      "categories": [
+        "稅務與扣繳",
+        "福利與獎酬"
+      ],
+      "stage": "現行規定",
+      "scope": "領取職福會補助或參加員工旅遊的員工",
+      "agency": "財政部",
+      "summary": "職工福利委員會發給的各項補助（現金、禮品、實物）屬員工的其他所得，並非免稅；給付時不用扣繳，由職福會申報免扣繳憑單，員工再併入綜合所得稅申報。公司舉辦全體員工都能參加的旅遊，不論是否成立職福會，都免視為員工所得。以現金定額補貼或只招待特定員工的旅遊則要計入所得：未成立職福會，或超過職工福利金動支標準而由公司負擔的部分，併計薪資所得扣繳。",
+      "source": "https://www.etax.nat.gov.tw/etwmain/tax-info/understanding/tax-q-and-a/national/individual-income-tax/taxation-scope/which-income/QNQG3Op"
+    },
+    {
+      "id": "mof-tax-voluntary-pension",
+      "title": "勞工自願提繳退休金：每月工資 6% 以內不計入薪資所得",
+      "category": "稅務與扣繳",
+      "categories": [
+        "稅務與扣繳",
+        "退休與年金"
+      ],
+      "stage": "現行規定",
+      "scope": "有自願提繳勞退的員工",
+      "agency": "財政部",
+      "published": "2005-09-30",
+      "summary": "依所得稅法第 14 條，勞工依勞工退休金條例自願提繳的退休金或年金保險費，合計在每月工資 6% 以內，不計入提繳年度薪資收入課稅，也不用扣繳。",
+      "source": "https://law-out.mof.gov.tw/LawContent.aspx?id=GL005555"
     }
   ]
 }
