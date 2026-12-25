@@ -770,7 +770,7 @@ class Component extends DCLogic {
       doneCount: this.state.done.filter(Boolean).length,
       createTask, taskSetup: () => { if (planner) planner.setup(); }, taskBusy: !!taskState.busy,
       taskBtnLabel: taskState.busy ? '送出中…' : taskSent ? '✓ 任務已送出' : '建立調整任務',
-      taskNote: taskState.error || (taskSent ? sentAt + ' 從這個裝置送出，請到 Teams 的 Planner 查看' : ''),
+      taskNote: taskState.error || (taskSent ? sentAt + ' 從這個裝置送出。Teams 可能要幾分鐘才會顯示，請先不要重按' : ''),
       taskNoteStyle: 'margin: 0; font-size: 12px; line-height: 1.6; color: ' + (taskState.error ? '#B91C1C' : '#4B5563') + (taskState.error || taskSent ? '' : '; display: none'),
       taskBtnStyle: 'min-height: 44px; padding: 0 18px; border-radius: 8px; border: 0; font-size: 14px; font-weight: 700; font-family: inherit; cursor: pointer; ' + (taskSent ? 'background: #ECFDF5; color: #047857' : 'background: #EA580C; color: #fff')
     };
