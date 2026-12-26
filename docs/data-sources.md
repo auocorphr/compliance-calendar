@@ -38,6 +38,12 @@
 - 116 年度綜所稅免稅額等不調整（財政部 115/12/1）：https://www.mof.gov.tw/singlehtml/384fb3077bb349ea973e7fc6f13b6974?cntId=96d53b8c8d8b4d16954e5d2ffb460107
 - 115 年政府行政機關辦公日曆表 CSV（人事行政總處，政府資料開放平臺 dataset 14718）：https://data.gov.tw/dataset/14718
 - 116 年政府行政機關辦公日曆表（人事行政總處）：https://www.dgpa.gov.tw/information?uid=83&pid=13114
+- 性平法、就保法修正條文由行政院令定自 116/1/1 施行：https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=N0030014 ；https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=N0050021
+- 性平法施行細則、育兒留職停薪及育兒假實施辦法（115/12/23 修正發布）：https://www.mol.gov.tw/1607/28162/28166/90735/102471/post ；發布清單：https://law.moj.gov.tw/News/NewsList.aspx
+- 危險作業風險評估及通報（勞動部 115/12/22）：https://www.mol.gov.tw/1607/1632/1633/102772/post ；設施規則第 21 條之 3：https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=N0060009
+- 特約勞工健康服務須委託認可機構（勞工健康保護規則第 5 條，116/7/1 施行）：https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=N0060022 ；勞動部 2027 年新制彙整：https://www.mol.gov.tw/1607/1632/1633/102791/post
+- 外國人聘僱相關規定 5 案預告（115/12/22 清單，至 116/1/4）：https://law.moj.gov.tw/News/NewsList.aspx
+- 115 年度各類所得憑單申報期間（臺北國稅局 115/12/18）：https://www.ntbt.gov.tw/singlehtml/41ae3594197f4f69b47753ce08188516?cntId=f7cd5d13f3ca453bb19e2b9e1218931b
 
 ### 薪資福利課稅與免稅規定（2026-12-24 查證）
 - 替代役薪俸課稅與免稅：薪額、專業加給要課稅，管理加給、主副食費免稅：https://dca.moi.gov.tw/chaspx/Faq_Detail.aspx?web=85&id=13563 ；https://rdss.moi.gov.tw/MND_NCA/systemFAQQueryAction.do?queryType=21
