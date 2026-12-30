@@ -51,8 +51,7 @@ jobs:
       # 一個分類一個 secret，名稱對應 config/notify.json 的 secret 欄位
       TEAMS_WEBHOOK_WAGE: ${{ secrets.TEAMS_WEBHOOK_WAGE }}   # 工資與薪酬
       TEAMS_WEBHOOK_LEAVE: ${{ secrets.TEAMS_WEBHOOK_LEAVE }}   # 工時與假勤
-      TEAMS_WEBHOOK_INSURANCE: ${{ secrets.TEAMS_WEBHOOK_INSURANCE }}   # 社會保險
-      TEAMS_WEBHOOK_PENSION: ${{ secrets.TEAMS_WEBHOOK_PENSION }}   # 退休與年金
+      TEAMS_WEBHOOK_INSURANCE: ${{ secrets.TEAMS_WEBHOOK_INSURANCE }}   # 社會保險、退休與年金
       TEAMS_WEBHOOK_TAX: ${{ secrets.TEAMS_WEBHOOK_TAX }}   # 稅務與扣繳
       TEAMS_WEBHOOK_BENEFIT: ${{ secrets.TEAMS_WEBHOOK_BENEFIT }}   # 福利與獎酬
       TEAMS_WEBHOOK_SAFETY: ${{ secrets.TEAMS_WEBHOOK_SAFETY }}   # 職業安全衛生

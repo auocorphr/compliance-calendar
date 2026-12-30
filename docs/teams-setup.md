@@ -23,7 +23,7 @@ webhook 網址等同鑰匙，請只存在 GitHub secret，不要貼到其他地�
 | 工資與薪酬 | `TEAMS_WEBHOOK_WAGE` |
 | 工時與假勤 | `TEAMS_WEBHOOK_LEAVE` |
 | 社會保險 | `TEAMS_WEBHOOK_INSURANCE` |
-| 退休與年金 | `TEAMS_WEBHOOK_PENSION` |
+| 退休與年金 | `TEAMS_WEBHOOK_INSURANCE`（和社會保險共用） |
 | 稅務與扣繳 | `TEAMS_WEBHOOK_TAX` |
 | 福利與獎酬 | `TEAMS_WEBHOOK_BENEFIT` |
 | 職業安全衛生 | `TEAMS_WEBHOOK_SAFETY` |
@@ -33,7 +33,7 @@ webhook 網址等同鑰匙，請只存在 GitHub secret，不要貼到其他地�
 
 - 只要設定需要的分類。沒設定的分類先不發送、也不記錄，設好後會補發。
 - 例外：兵役與替代役沒設定時，沿用原本的 `TEAMS_WEBHOOK_URL`。其他分類不會發到那個頻道。
-- 幾個分類要共用一個頻道時，把同一個網址貼到各自的 secret 即可。
+- 社會保險和退休與年金共用一個 secret，發到同一個頻道。其他分類要共用頻道時，把同一個網址貼到各自的 secret 即可。
 - 一則法令屬於多個分類時，會發到每個分類的頻道；頻道相同就只發一張。每張卡片只 @ 該頻道所屬分類的 owner 與副本。
 - 要換頻道，按該 secret 右邊的鉛筆貼上新網址。GitHub 不會顯示已存的內容，只能覆蓋。
 

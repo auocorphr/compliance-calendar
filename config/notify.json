@@ -40,7 +40,7 @@
     "退休與年金": {
       "owner": "薪資承辦",
       "cc": "財務長",
-      "secret": "TEAMS_WEBHOOK_PENSION",
+      "secret": "TEAMS_WEBHOOK_INSURANCE",
       "emails_secret": "TEAMS_EMAILS_PENSION"
     },
     "稅務與扣繳": {
