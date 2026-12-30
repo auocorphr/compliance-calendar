@@ -28,7 +28,7 @@ webhook 網址等同鑰匙，請只存在 GitHub secret，不要貼到其他地�
 | 福利與獎酬 | `TEAMS_WEBHOOK_BENEFIT` |
 | 職業安全衛生 | `TEAMS_WEBHOOK_SAFETY` |
 | 招募與特定人員進用 | `TEAMS_WEBHOOK_HIRING` |
-| 兵役與替代役 | `TEAMS_WEBHOOK_MILITARY` |
+| 兵役與替代役 | `TEAMS_WEBHOOK_RDSS` |
 | 職場平權與申訴 | `TEAMS_WEBHOOK_EQUALITY` |
 
 - 只要設定需要的分類。沒設定的分類先不發送、也不記錄，設好後會補發。

@@ -70,7 +70,7 @@
     "兵役與替代役": {
       "owner": "招募承辦窗口",
       "cc": "Pillars薪資承辦窗口",
-      "secret": "TEAMS_WEBHOOK_MILITARY",
+      "secret": "TEAMS_WEBHOOK_RDSS",
       "emails_secret": "TEAMS_EMAILS_MILITARY",
       "fallback_secret": "TEAMS_WEBHOOK_URL"
     },
