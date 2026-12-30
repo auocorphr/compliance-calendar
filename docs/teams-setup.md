@@ -28,6 +28,7 @@ webhook 網址等同鑰匙，請只存在 GitHub secret，不要貼到其他地�
 | 福利與獎酬 | `TEAMS_WEBHOOK_BENEFIT` |
 | 職業安全衛生 | `TEAMS_WEBHOOK_SAFETY` |
 | 招募與特定人員進用 | `TEAMS_WEBHOOK_HIRING` |
+| 外國人與身心障礙者進用 | `TEAMS_WEBHOOK_REGULATED` |
 | 兵役與替代役 | `TEAMS_WEBHOOK_RDSS` |
 | 職場平權與申訴 | `TEAMS_WEBHOOK_EQUALITY` |
 
@@ -80,6 +81,7 @@ owner: a@example.com; b@example.com
 | 福利與獎酬 | `TEAMS_EMAILS_BENEFIT` |
 | 職業安全衛生 | `TEAMS_EMAILS_SAFETY` |
 | 招募與特定人員進用 | `TEAMS_EMAILS_HIRING` |
+| 外國人與身心障礙者進用 | `TEAMS_EMAILS_REGULATED` |
 | 兵役與替代役 | `TEAMS_EMAILS_MILITARY` |
 | 職場平權與申訴 | `TEAMS_EMAILS_EQUALITY` |
 
