@@ -373,7 +373,7 @@ html.dark .task-box .fb-kinds a{color:#F3F4F6;border-color:#475569}html.dark .fb
 <section id="bills" style="background: #fff; border: 1px solid #E3E6EA; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 14px">
 <div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; align-items: center">
 <h1 style="margin: 0; font-size: 22px">法案立法追蹤</h1>
-<span style="font-size: 12px; color: #6B7280">資料整理自立法院、總統府公報、行政院公報、全國法規資料庫與各主管機關，更新至 2026/12/26</span>
+<span style="font-size: 12px; color: #6B7280">資料整理自立法院、總統府公報、行政院公報、全國法規資料庫與各主管機關，更新至 2026/12/30</span>
 </div>
 <div style="display: flex; flex-wrap: wrap; gap: 8px" role="group" aria-label="法規分類篩選">
 <sc-for list="{{cats}}" as="c" hint-placeholder-count="11">
@@ -454,7 +454,7 @@ html.dark .task-box .fb-kinds a{color:#F3F4F6;border-color:#475569}html.dark .fb
 <section id="watch" style="background: #fff; border: 1px solid #E3E6EA; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 12px">
 <div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; align-items: center">
 <h1 style="margin: 0; font-size: 22px">監控需求：替代役薪資</h1>
-<span style="font-size: 12px; color: #047857; background: #ECFDF5; padding: 3px 10px; border-radius: 999px">資料更新 2026/12/26．整理自官方網站</span>
+<span style="font-size: 12px; color: #047857; background: #ECFDF5; padding: 3px 10px; border-radius: 999px">資料更新 2026/12/30．整理自官方網站</span>
 </div>
 <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; font-size: 13px; line-height: 1.6">
 <div><div style="color: #6B7280; font-size: 12px">需求描述</div>替代役男薪資或加給調整，影響我司研替／產訓第二階段役男</div>
@@ -462,6 +462,15 @@ html.dark .task-box .fb-kinds a{color:#F3F4F6;border-color:#475569}html.dark .fb
 <div><div style="color: #6B7280; font-size: 12px">關鍵字</div>替代役、加給、薪俸、研發替代役、產業訓儲、第二階段</div>
 <div><div style="color: #6B7280; font-size: 12px">回溯範圍</div>至少 3 年（首次建立時補爬 2024 年起的公告）</div>
 <div><div style="color: #6B7280; font-size: 12px">頻率與 owner</div>每日 08:00．通知{{assOwner}}（副本：{{assCc}}）</div>
+</div>
+</section>
+<section id="watch-esa" style="background: #fff; border: 1px solid #E3E6EA; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 18px">監控需求：就業服務法</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; font-size: 13px; line-height: 1.6">
+<div><div style="color: #6B7280; font-size: 12px">需求描述</div>就業服務法與相關子法的修正、預告和立法進度，影響徵才、薪資揭示與外國人聘僱</div>
+<div><div style="color: #6B7280; font-size: 12px">監控網站</div>只限政府網站：<a href="https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=N0090001">全國法規資料庫</a>、勞動部、勞動力發展署、立法院</div>
+<div><div style="color: #6B7280; font-size: 12px">關鍵字</div>就業服務法、薪資揭示、就業歧視、外國人聘僱、外國技術人力、就業安定費、私立就業服務機構</div>
+<div><div style="color: #6B7280; font-size: 12px">頻率</div>每日 08:17</div>
 </div>
 </section>
 <section id="sources" style="background: #fff; border: 1px solid #E3E6EA; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 12px">
@@ -560,7 +569,7 @@ html.dark .task-box .fb-kinds a{color:#F3F4F6;border-color:#475569}html.dark .fb
 </div>
 </template>
 <div id="app"></div>
-<p id="foot" style="margin:0;padding:12px 24px;font:12px 'Noto Sans TC',system-ui,sans-serif;color:#6B7280;background:#F4F5F7">資料整理自政府官方網站（勞動部、勞保局、職安署、衛福部、財政部、內政部役政司、全國法規資料庫、總統府公報），最後更新 2026/12/26。每則均附官方連結。</p>
+<p id="foot" style="margin:0;padding:12px 24px;font:12px 'Noto Sans TC',system-ui,sans-serif;color:#6B7280;background:#F4F5F7">資料整理自政府官方網站（勞動部、勞保局、職安署、衛福部、財政部、內政部役政司、全國法規資料庫、總統府公報），最後更新 2026/12/30。每則均附官方連結。</p>
 <script>
 // 一鍵建立 Planner 任務。流程網址只存在使用者自己的瀏覽器，不可寫進網站或 repo。
 window.ccTask=(function(){
@@ -760,7 +769,7 @@ class Component extends DCLogic {
       ['招募與特定人員進用', '招募承辦窗口', '人資主管', 'Teams．公布時'],
       ['兵役與替代役', '招募承辦窗口', '計薪承辦窗口', 'Teams＋行事曆．公告當天'],
       ['職場平權與申訴', '員工關係承辦窗口', '直屬主管', 'Teams．三讀與施行前 30 天']];
-    // 資料整理自政府官方網站，最後更新 2026/12/26。來源見各則 sources / src。
+    // 資料整理自政府官方網站，最後更新 2026/12/30。來源見各則 sources / src。
     const OWNER = { '工資與薪酬': '人資主管', '工時與假勤': '人資專員', '社會保險': '薪資承辦', '退休與年金': '薪資承辦', '稅務與扣繳': '財務承辦', '福利與獎酬': '人資主管', '職業安全衛生': '職安主管', '招募與特定人員進用': '招募負責人', '兵役與替代役': '人資專員', '職場平權與申訴': '人資主管' };
     // 卡片上的 owner 跟權責分工表（site/rr.csv）的「主要 owner」欄同步
     const ownerCol = Math.max(1, rr[0].findIndex((h) => /owner/i.test(h)));
@@ -787,6 +796,9 @@ class Component extends DCLogic {
       geSubQa: { label: '勞動部 性平法施行細則、育兒假辦法 Q&A', url: 'https://www.mol.gov.tw/1607/28162/28166/90735/102471/post' },
       mol2027: { label: '勞動部 115/12/23：2027 年勞動新制', url: 'https://www.mol.gov.tw/1607/1632/1633/102791/post' },
       hazard: { label: '勞動部 115/12/22：危險作業風險評估及通報', url: 'https://www.mol.gov.tw/1607/1632/1633/102772/post' },
+      hazardEase: { label: '職安署 115/12/29：通報新制先宣導輔導', url: 'https://www.osha.gov.tw/48110/48417/48419/221796/post' },
+      payshow: { label: '勞動部 115/12/29：預告修正就服法薪資揭示標準', url: 'https://www.mol.gov.tw/1607/1632/1633/102935/post' },
+      esaLaw: { label: '全國法規資料庫：就業服務法（現行第 5 條）', url: 'https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=N0090001' },
       hazardLaw: { label: '職業安全衛生設施規則第 21 條之 3', url: 'https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=N0060009' },
       healthLaw: { label: '勞工健康保護規則第 5 條', url: 'https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=N0060022' },
       wht: { label: '臺北國稅局 115/12/18：各類所得憑單申報', url: 'https://www.ntbt.gov.tw/singlehtml/41ae3594197f4f69b47753ce08188516?cntId=f7cd5d13f3ca453bb19e2b9e1218931b' },
@@ -847,9 +859,11 @@ class Component extends DCLogic {
       ['2026-12-23', '子法發布', '勞動部修正發布性平法施行細則、育兒留職停薪及育兒假實施辦法、就保法施行細則', 'n'],
       ['2026-12-24', '調整截止', '調整截止：12 月計薪週開始前完成替代役補差額重算', 'r'],
       ['2026-12-25', '勞保局通函', '勞保局逕調通函隨 11 月繳款單寄發（此日前寄出）', 'n'],
+      ['2026-12-29', '就服法預告', '勞動部預告就業服務法第 5 條修正草案（薪資揭示門檻擬調為 5 萬元）；職安署說明危險作業通報先宣導輔導', 'n'],
       ['2027-01-01', '新制施行', '施行：最低工資 30,900 元／時薪 205 元、勞保職保勞退分級表、性平法與就保法新制、危險作業風險評估及通報；各類所得憑單開始申報', 'o'],
       ['2027-01-04', '意見截止', '外國人聘僱相關規定（5 案）預告意見截止', 'n'],
       ['2027-01-22', '調整截止', '調整截止：1 月計薪週前完成最低工資與保費扣繳更新', 'r'],
+      ['2027-01-28', '意見截止', '就業服務法第 5 條修正草案（薪資揭示門檻）預告意見截止', 'n'],
       ['2027-02-01', '憑單申報截止', '申報截止：115 年度各類所得扣繳暨免扣繳憑單、股利憑單', 'r'],
       ['2027-02-25', '逕調名單', '勞保局逕調名單隨 1 月計費清單寄出（此日前），收到後核對', 'n'],
       ['2027-06-30', '認可期限', '勞工健康服務機構取得認可的期限；7/1 起特約須委託經認可的機構', 'r'],
@@ -925,16 +939,16 @@ class Component extends DCLogic {
         summary: '立法院 115/11/13 三讀、總統 12/2 公布。產假由 8 週延長為 14 週，前 8 週仍強制休假，第 9 至 14 週可申請提前銷假；陪產檢及陪產假由 7 日增為 14 日，第 6 至 14 日雇主照給工資後可申請補助；育兒留職停薪適用子女年齡由未滿 3 歲提高為未滿 9 歲，以日申請的育兒假由 30 日增為 60 日。產假工資依勞基法第 50 條給付。行政院已發布命令，定自 116/1/1 施行。施行細則與育兒留職停薪及育兒假實施辦法已於 115/12/23 修正發布：產假提前銷假須在預定復工日 10 日前向雇主申請；陪產假須在配偶分娩或流產當日及其前後合計 60 日內請完，本人或配偶參加孕產課程也可請產檢假、陪產檢及陪產假；子女滿 3 歲前的育兒假合計不超過 30 日；育兒留職停薪須在 10 日前申請，30 日以上未達 6 個月者以 4 次為限。',
         todo: ['修訂工作規則與請假辦法（產假、陪產檢及陪產假、育兒假）', '更新差勤系統的假別、天數與給薪設定', '設定產假提前銷假 10 日前申請、陪產假 60 日區間、3 歲前育兒假 30 日上限等檢核', '建立產假第 9–14 週、陪產假第 6–14 日工資補助的申請流程', '通知員工新制內容'], sources: [SRC.geLaw, SRC.geSubQa, SRC.geQa, SRC.lawNews, SRC.gePresident] },
       { id: 'hazard', prio: '高', title: '危險作業須先做風險評估並通報勞檢機構，116/1/1 施行', cat: '職業安全衛生', kind: 'rule', stage: '已公告．116/1/1 施行', due: '1/1 前建立評估與通報流程', dueDate: '2026-12-31', bill: 'hazard', scope: '廠務、工程與承攬作業',
-        summary: '勞動部 115/12/22 依職業安全衛生設施規則第 21 條之 3 公告，自 116/1/1 起，雇主使勞工從事法定危險作業前，須先實施風險評估、採取預防措施，並通報勞動檢查機構；作業變更時也要重新辦理，紀錄保存 3 年。範圍包括易踏穿屋頂作業、繩索作業、吊籠作業、塔式起重機升高及拆卸、大型模板與施工架、深開挖，以及廢（污）水處理設施等局限空間的清理或維修。交付承攬並共同作業時，交付承攬的雇主也要辦理。施行初期有 3 個月宣導及輔導期。',
-        todo: ['盤點廠內及承攬作業是否屬於第 21 條之 3 所列項目', '建立作業前的風險評估、預防措施與線上通報流程', '把通報責任寫入承攬商管理與工作許可程序'], sources: [SRC.hazard, SRC.hazardLaw] },
+        summary: '勞動部 115/12/22 依職業安全衛生設施規則第 21 條之 3 公告，自 116/1/1 起，雇主使勞工從事法定危險作業前，須先實施風險評估、採取預防措施，並通報勞動檢查機構；作業變更時也要重新辦理，紀錄保存 3 年。範圍包括易踏穿屋頂作業、繩索作業、吊籠作業、塔式起重機升高及拆卸、大型模板與施工架、深開挖，以及廢（污）水處理設施等局限空間的清理或維修。交付承攬並共同作業時，交付承攬的雇主也要辦理。職安署 12/29 說明：116/1/1 起前 3 個月以宣導及輔導為主，未辦理風險評估或通報暫不處罰；工程金額未達 50 萬元的小微型屋頂作業，輔導期延長為至少 1 年。通報不是申請施工許可，不須等待核准；現行法規要求的安全防護措施仍須落實。',
+        todo: ['盤點廠內及承攬作業是否屬於第 21 條之 3 所列項目', '建立作業前的風險評估、預防措施與線上通報流程', '把通報責任寫入承攬商管理與工作許可程序'], sources: [SRC.hazardEase, SRC.hazard, SRC.hazardLaw] },
       { id: 'li', prio: '中', title: '勞保、職保、勞退分級表 116/1/1 起第 1 級調為 30,900 元', cat: '社會保險', alsoCat: ['退休與年金'], kind: 'rule', stage: '已發布．116/1/1 施行', due: '調整截止 1/22', dueDate: '2027-01-22', bill: 'li', scope: '投保薪資 30,300 元以下者',
         summary: '勞動部 115/11/17 修正發布勞保與職災保險投保薪資分級表：第 1 級由 29,500 元改為 30,900 元，刪除原第 2 級 30,300 元，其餘不變。勞退月提繳工資分級表第 26 級上限也改為 30,900 元。勞保局會主動逕調，投保單位不必另行申報；通函於 12/25 前隨 11 月繳款單寄發，逕調名單於 116/2/25 前隨 1 月計費清單寄出。',
         todo: ['確認投保薪資 29,500、30,300 元的員工已調為 30,900 元', '更新 1 月勞保、職保自付額與勞退提繳', '收到逕調名單後核對，不符者於繳款期限內向勞保局反映'], sources: [SRC.liAuto, SRC.liTable, SRC.oiTable] },
       { id: 'esi', prio: '中', title: '就保新制：投保薪資上限提高至 50,600 元，育兒留停津貼改為 6+3 個月', cat: '社會保險', alsoCat: ['工時與假勤'], kind: 'law', stage: '116/1/1 施行．分級表待發布', due: '調整截止 1/22', dueDate: '2027-01-22', bill: 'esi', scope: '月薪 45,800 元以上員工',
-        summary: '就業保險法修正 115/12/2 公布，行政院已發布命令定自 116/1/1 施行，施行細則也在 12/23 修正發布。勞動部 12/3 預告新訂「就業保險投保薪資分級表」，上限 50,600 元，高於現行勞保上限 45,800 元，月薪較高員工的就保保費（雇主與員工）都會增加。育兒留職停薪津貼為投保薪資 8 成，雙親各請滿 6 個月後可各再領 3 個月，適用子女年齡提高到未滿 9 歲。就保的 65 歲投保年齡上限也一併刪除，勞保局會主動把 65 歲以上、加保生效中的受僱員工改為適用就保。截至 115/12/25，全國法規資料庫的清單還沒列出投保薪資分級表的正式發布，發布後需再確認級距。',
+        summary: '就業保險法修正 115/12/2 公布，行政院已發布命令定自 116/1/1 施行，施行細則也在 12/23 修正發布。勞動部 12/3 預告新訂「就業保險投保薪資分級表」，上限 50,600 元，高於現行勞保上限 45,800 元，月薪較高員工的就保保費（雇主與員工）都會增加。育兒留職停薪津貼為投保薪資 8 成，雙親各請滿 6 個月後可各再領 3 個月，適用子女年齡提高到未滿 9 歲。就保的 65 歲投保年齡上限也一併刪除，勞保局會主動把 65 歲以上、加保生效中的受僱員工改為適用就保。截至 115/12/30，全國法規資料庫的清單還沒列出投保薪資分級表的正式發布，發布後需再確認級距。',
         todo: ['待分級表正式發布後確認級距與施行日', '試算月薪 45,800 元以上員工的就保保費增加', '確認 65 歲以上員工自 1 月起加計就保保費', '更新薪資系統的就保投保薪資欄位'], sources: [SRC.esiLaw, SRC.mol2027, SRC.lawNews, SRC.subDraft] },
       { id: 'nhi', prio: '中', title: '健保投保金額分級表預告修正，第 1 級調為 30,900 元', cat: '社會保險', kind: 'rule', stage: '草案預告（115/12/1）', due: '調整截止 1/22', dueDate: '2027-01-22', bill: 'nhi', scope: '投保金額 30,300 元以下者',
-        summary: '衛福部 115/12/1 預告修正全民健康保險投保金額分級表，配合最低工資調整，第 1 級由 29,500 元改為 30,900 元，刪除第 2 級 30,300 元，其餘依序遞補。截至 115/12/25，全國法規資料庫的清單還沒列出正式發布。正式發布後，投保金額低於 30,900 元者的健保費需同步調整。',
+        summary: '衛福部 115/12/1 預告修正全民健康保險投保金額分級表，配合最低工資調整，第 1 級由 29,500 元改為 30,900 元，刪除第 2 級 30,300 元，其餘依序遞補。截至 115/12/30，全國法規資料庫的清單還沒列出正式發布。正式發布後，投保金額低於 30,900 元者的健保費需同步調整。',
         todo: ['追蹤正式發布日', '核對投保金額 29,500、30,300 元的員工', '更新 1 月健保自付額扣繳'], sources: [SRC.nhi] },
       { id: 'envmon', prio: '中', title: '勞工作業環境監測實施辦法修正，部分規定 116/1/1 施行', cat: '職業安全衛生', kind: 'rule', stage: '已發布．部分 116/1/1 施行', due: '1/1 前更新監測計畫', dueDate: '2026-12-31', bill: 'envmon', scope: '有害作業場所',
         summary: '勞動部 115/6/12 修正發布：新增 1-溴丙烷、甲醛、環氧乙烷等 13 項化學物質為定期監測項目，鑄造、人造石等行業增列結晶型游離二氧化矽；監測結果達容許暴露標準以上者，頻率由每 6 個月縮短為每 3 個月；應組成監測評估小組的門檻由勞工 500 人降為 300 人。',
@@ -942,6 +956,9 @@ class Component extends DCLogic {
       { id: 'foreign', prio: '中', title: '外國人聘僱相關規定預告修正（共 5 案），意見期至 116/1/4', cat: '招募與特定人員進用', kind: 'rule', stage: '草案預告（115/12/22）', due: '1/4 前提出意見', dueDate: '2027-01-04', bill: 'foreign', scope: '聘有移工或外國技術人力的單位',
         summary: '勞動部預告修正 5 項規定，刊登於全國法規資料庫 115/12/22 的清單，預告至 116/1/4：雇主聘僱外國人許可及管理辦法第 22、26、66 條；外國技術人力工作資格及許可管理辦法；外國人轉換雇主或工作程序準則；就業安定費數額表；外國人從事就業服務法第 46 條第 1 項第 8 至 10 款工作資格及審查標準。這裡只列出預告項目，草案內容與施行日請看官方公告。',
         todo: ['確認公司是否聘有移工或外國技術人力', '閱讀草案，評估對聘僱資格與就業安定費的影響', '需要時在 1/4 前向勞動部提出意見'], sources: [SRC.lawNews] },
+      { id: 'payshow', prio: '中', title: '就服法修正草案：徵才須公開薪資範圍的門檻擬由 4 萬元調為 5 萬元', cat: '招募與特定人員進用', alsoCat: ['工資與薪酬'], kind: 'law', stage: '草案預告（115/12/29）', due: '1/28 前提出意見', dueDate: '2027-01-28', bill: 'payshow', scope: '月薪 4 萬元以上、未達 5 萬元的招募職缺',
+        summary: '勞動部 115/12/29 預告就業服務法第 5 條修正草案，預告至 116/1/28。現行規定是經常性薪資未達 4 萬元的職缺，招募時要公開揭示或告知薪資範圍；草案改為「中央主管機關規定之一定金額」，以主計總處公布的本國籍全時受僱員工全年總薪資中位數換算月薪為基準。114 年中位數為 60 萬 2,000 元，換算月薪約 5 萬 167 元，依規劃的 5,000 元級距，門檻會調為 5 萬元。之後薪資累計成長率超過 10% 且符合進位級距時再調整，勞動部預計每 3 至 4 年一次。草案還要經行政院與立法院審議，施行日未定，目前仍適用 4 萬元。',
+        todo: ['盤點月薪 4 萬元以上、未達 5 萬元，且沒有公開薪資範圍的職缺', '評估徵才頁面、人力銀行與仲介文案要調整的範圍', '需要時在 1/28 前向勞動部提出意見'], sources: [SRC.payshow, SRC.esaLaw] },
       { id: 'health', prio: '中', title: '特約勞工健康服務，116/7/1 起須委託經認可的專業機構', cat: '職業安全衛生', kind: 'rule', stage: '已發布．116/7/1 施行', due: '6/30 前確認廠商已取得認可', dueDate: '2027-06-30', bill: 'health', scope: '以特約方式辦理勞工健康服務的廠區',
         summary: '勞工健康保護規則 115/6/26 修正，第 5 條自 116/7/1 施行：事業單位特約醫護等勞工健康服務人員，須委託依「勞工健康服務專業機構管理規則」認可的機構，由機構指派合格人員。管理規則自 116/1/1 施行，現有服務機構須在 116/1/1 至 6/30 間取得認可，7/1 後才能繼續提供服務。',
         todo: ['確認各廠區的勞工健康服務是自行僱用或特約', '請特約機構提供認可進度，必要時另找廠商', '續約時把認可資格寫入合約'], sources: [SRC.mol2027, SRC.healthLaw] },
@@ -986,25 +1003,26 @@ class Component extends DCLogic {
     const LAW = ['行政院會通過', '一讀', '委員會審查', '二讀', '三讀', '總統公布', '施行'];
     const RULE = ['草案預告', '預告期滿', '發布', '施行'];
     const WAGE = ['審議會決議', '行政院核定', '施行'];
-    const STEPS = { law: LAW, rule: RULE, wage: WAGE };
+    const STEPS = { law: LAW, lawpre: ['草案預告'].concat(LAW), rule: RULE, wage: WAGE };
     const bills = [
       ['gender', '性別平等工作法修正（產假 14 週、陪產假 14 日、育兒假 60 日）', ['工時與假勤', '職場平權與申訴'], '全體員工', 'law', 5, '115/11/13 三讀，12/2 總統公布（華總一義字第 11500119061 號）；行政院令定自 116/1/1 施行', SRC.geLaw],
       ['esi', '就業保險法修正（育兒留停津貼 6+3、投保薪資分級表）', ['社會保險', '工時與假勤'], '全體員工', 'law', 5, '115/11/13 三讀，12/2 總統公布（華總一義字第 11500119071 號）；行政院令定自 116/1/1 施行', SRC.esiLaw],
       ['gesub', '性平法施行細則、育兒留職停薪及育兒假實施辦法修正', ['工時與假勤', '職場平權與申訴'], '全體員工', 'rule', 2, '115/12/23 修正發布，116/1/1 施行；就保法施行細則同日修正發布', SRC.geSubQa],
-      ['esisub', '就業保險投保薪資分級表（上限 50,600 元）', '社會保險', '全體員工', 'rule', 1, '115/12/3 預告，意見期限 12/8；截至 12/25 還沒看到正式發布', SRC.subDraft],
-      ['hazard', '危險作業風險評估、預防措施及作業前通報', '職業安全衛生', '廠務、工程與承攬作業', 'rule', 2, '115/12/22 公告，116/1/1 施行；初期 3 個月宣導輔導', SRC.hazard],
+      ['esisub', '就業保險投保薪資分級表（上限 50,600 元）', '社會保險', '全體員工', 'rule', 1, '115/12/3 預告，意見期限 12/8；截至 12/30 還沒看到正式發布', SRC.subDraft],
+      ['hazard', '危險作業風險評估、預防措施及作業前通報', '職業安全衛生', '廠務、工程與承攬作業', 'rule', 2, '115/12/22 公告，116/1/1 施行；前 3 個月宣導輔導暫不處罰，未達 50 萬元的屋頂作業延長為至少 1 年', SRC.hazardEase],
       ['health', '勞工健康保護規則修正（特約須委託認可機構）', '職業安全衛生', '特約辦理勞工健康服務的廠區', 'rule', 2, '115/6/26 修正發布，第 5 條 116/7/1 施行', SRC.healthLaw],
       ['foreign', '外國人聘僱相關規定修正（5 案）', '招募與特定人員進用', '聘有移工或外國技術人力的單位', 'rule', 0, '115/12/22 預告，意見期至 116/1/4', SRC.lawNews],
+      ['payshow', '就業服務法第 5 條修正草案（薪資揭示門檻擬調為 5 萬元）', ['招募與特定人員進用', '工資與薪酬'], '月薪 4 萬元以上、未達 5 萬元的招募職缺', 'lawpre', 0, '115/12/29 勞動部預告，意見期至 116/1/28；施行日未定', SRC.payshow],
       ['minwage', '116 年最低工資調整（月 30,900 元、時 205 元）', '工資與薪酬', '最低工資與時薪人員', 'wage', 1, '115/9/24 審議會決議，行政院核定，116/1/1 施行', SRC.wage],
       ['li', '勞工保險、職災保險投保薪資分級表修正', ['社會保險', '退休與年金'], '全體員工', 'rule', 2, '115/11/17 勞動部令修正發布，116/1/1 施行', SRC.liTable],
       ['pension', '勞工退休金月提繳工資分級表修正', '退休與年金', '全體員工', 'rule', 2, '配合最低工資調整第 26、27 級，116/1/1 施行', SRC.liAuto],
-      ['nhi', '全民健康保險投保金額分級表修正', '社會保險', '全體員工', 'rule', 1, '115/12/1 衛福部預告（7 日）；待報行政院核定後發布，截至 12/25 還沒看到正式發布', SRC.nhi],
+      ['nhi', '全民健康保險投保金額分級表修正', '社會保險', '全體員工', 'rule', 1, '115/12/1 衛福部預告（7 日）；待報行政院核定後發布，截至 12/30 還沒看到正式發布', SRC.nhi],
       ['envmon', '勞工作業環境監測實施辦法修正', '職業安全衛生', '有害作業場所', 'rule', 2, '115/6/12 修正發布，部分條文 116/1/1 施行', SRC.envmon],
       ['osh', '職業安全衛生法修正（職場霸凌防治專章）', ['職場平權與申訴', '職業安全衛生'], '全體員工', 'law', 6, '修正條文與 11 部子法 115/7/1 施行', SRC.osh],
       ['lpa', '勞工退休金條例施行細則修正（純舊制勞工自願提繳）', '退休與年金', '純舊制勞工', 'rule', 3, '115/7/15 發布，7/17 施行', SRC.lpa],
       ['ass', '替代役役男薪俸基準表修正', '兵役與替代役', '替代役', 'rule', 3, '115/12/10 役政司公告，追溯 115/7/1 生效', SRC.dca]
     ];
-    const alertOfBill = { gender: 'gender', gesub: 'gender', hazard: 'hazard', health: 'health', foreign: 'foreign', esi: 'esi', esisub: 'esi', minwage: 'minwage', li: 'li', pension: 'li', nhi: 'nhi', envmon: 'envmon', osh: 'osh', lpa: 'lpa', ass: 'ass' };
+    const alertOfBill = { gender: 'gender', gesub: 'gender', hazard: 'hazard', health: 'health', foreign: 'foreign', payshow: 'payshow', esi: 'esi', esisub: 'esi', minwage: 'minwage', li: 'li', pension: 'li', nhi: 'nhi', envmon: 'envmon', osh: 'osh', lpa: 'lpa', ass: 'ass' };
 
     const seen = this.state.seen;
     const unread = alertDefs.filter((d) => d.kind !== 'ref' && !seen[d.id]).length;
@@ -1058,7 +1076,7 @@ class Component extends DCLogic {
       return { id: b[0], title: b[1], cats: catsOf(b[2]).map((name) => ({ name })), scope: b[3], kind: b[4], idx: b[5], owner: ownersOf(b[2]), steps: st, note: b[6], src: b[7],
         hasAlert: !!alertOfBill[b[0]],
         goAlert: goAlertId(alertOfBill[b[0]]),
-        kindLabel: b[4] === 'law' ? '法律案（立法院）' : b[4] === 'wage' ? '最低工資（審議會）' : '行政命令（主管機關）', stage: st[b[5]],
+        kindLabel: b[4] === 'law' ? '法律案（立法院）' : b[4] === 'lawpre' ? '法律案（主管機關預告）' : b[4] === 'wage' ? '最低工資（審議會）' : '行政命令（主管機關）', stage: st[b[5]],
         stageStyle: 'border-radius: 999px; padding: 2px 10px; font-weight: 500; ' + (done ? 'background: #ECFDF5; color: #047857' : 'background: #FFF7ED; color: #9A3412') };
     };
     const billList = shown.map((b) => {
@@ -1074,7 +1092,7 @@ class Component extends DCLogic {
     const selStages = sel.steps.map((name, i) => ({ name,
       bar: 'height: 6px; border-radius: 3px; background: ' + (i < sel.idx || (selDone && i === sel.idx) ? '#1D4ED8' : i === sel.idx ? '#EA580C' : '#E3E6EA'),
       text: 'font-size: 12px; text-align: center; ' + (i === sel.idx ? 'font-weight: 700; color: #9A3412' : i < sel.idx ? 'color: #111827' : 'color: #6B7280') }));
-    const selActions = sel.kind === 'law'
+    const selActions = sel.kind === 'law' || sel.kind === 'lawpre'
       ? [{ when: '三讀通過時', what: '通知 owner 估算成本與受影響人數' }, { when: '總統公布時', what: '建立調整任務，排入生效日前 30 天' }, { when: '施行日前 7 天', what: '再次提醒 owner 與承辦' }]
       : sel.kind === 'wage'
       ? [{ when: '審議會決議時', what: '通知 owner 估算調薪成本' }, { when: '行政院核定時', what: '建立調薪任務，對齊 1 月計薪週' }, { when: '施行日前 7 天', what: '再次提醒 owner 與承辦' }]
