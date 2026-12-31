@@ -426,7 +426,7 @@ main div[style*="repeat(5"]{grid-template-columns:repeat(2,minmax(0,1fr))!import
 <div style="display: flex; justify-content: space-between; gap: 8px; align-items: baseline"><span style="font-weight: 700; font-size: 14px">勞動部勞動力發展署</span><span style="font-size: 12px; color: #047857; white-space: nowrap">每週</span></div>
 <div style="font-size: 13px"><a href="https://www.wda.gov.tw/">www.wda.gov.tw</a></div>
 <div style="font-size: 13px; line-height: 1.6">外籍勞工、身障與原民進用、就業促進</div>
-<div style="font-size: 12px; color: #6B7280">類別：招募與特定人員進用</div>
+<div style="font-size: 12px; color: #6B7280">類別：招募與特定人員進用、外國人與身心障礙者進用</div>
 </li>
 <li style="background: #F8F9FB; border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px">
 <div style="display: flex; justify-content: space-between; gap: 8px; align-items: baseline"><span style="font-weight: 700; font-size: 14px">衛福部中央健康保險署</span><span style="font-size: 12px; color: #047857; white-space: nowrap">每日</span></div>
@@ -539,10 +539,11 @@ class Component extends DCLogic {
       ['福利與獎酬', '計薪承辦窗口', '直屬主管', 'Teams．三讀與公布時'],
       ['職業安全衛生', '報到承辦窗口', '直屬主管', 'Teams＋行事曆．公告當天'],
       ['招募與特定人員進用', '招募承辦窗口', '人資主管', 'Teams．公布時'],
+      ['外國人與身心障礙者進用', '招募承辦窗口', '人資主管', 'Teams．公布時'],
       ['兵役與替代役', '招募承辦窗口', '計薪承辦窗口', 'Teams＋行事曆．公告當天'],
       ['職場平權與申訴', '員工關係承辦窗口', '直屬主管', 'Teams．三讀與施行前 30 天']];
     // 資料整理自政府官方網站，最後更新 2026/12/31。來源見各則 sources / src。
-    const OWNER = { '工資與薪酬': '人資主管', '工時與假勤': '人資專員', '社會保險': '薪資承辦', '退休與年金': '薪資承辦', '稅務與扣繳': '財務承辦', '福利與獎酬': '人資主管', '職業安全衛生': '職安主管', '招募與特定人員進用': '招募負責人', '兵役與替代役': '人資專員', '職場平權與申訴': '人資主管' };
+    const OWNER = { '工資與薪酬': '人資主管', '工時與假勤': '人資專員', '社會保險': '薪資承辦', '退休與年金': '薪資承辦', '稅務與扣繳': '財務承辦', '福利與獎酬': '人資主管', '職業安全衛生': '職安主管', '招募與特定人員進用': '招募負責人', '外國人與身心障礙者進用': '招募負責人', '兵役與替代役': '人資專員', '職場平權與申訴': '人資主管' };
     // 卡片上的 owner 跟權責分工表（site/rr.csv）的「主要 owner」欄同步
     const ownerCol = Math.max(1, rr[0].findIndex((h) => /owner/i.test(h)));
     rr.slice(1).forEach((r) => { if (r[0] && r[ownerCol]) OWNER[r[0]] = r[ownerCol]; });
@@ -727,7 +728,7 @@ class Component extends DCLogic {
       { id: 'envmon', prio: '中', title: '勞工作業環境監測實施辦法修正，部分規定 116/1/1 施行', cat: '職業安全衛生', kind: 'rule', stage: '已發布．部分 116/1/1 施行', due: '1/1 前更新監測計畫', dueDate: '2026-12-31', bill: 'envmon', scope: '有害作業場所',
         summary: '勞動部 115/6/12 修正發布：新增 1-溴丙烷、甲醛、環氧乙烷等 13 項化學物質為定期監測項目，鑄造、人造石等行業增列結晶型游離二氧化矽；監測結果達容許暴露標準以上者，頻率由每 6 個月縮短為每 3 個月；應組成監測評估小組的門檻由勞工 500 人降為 300 人。',
         todo: ['盤點廠區是否使用新增的 13 項化學物質', '更新 116 年作業環境監測計畫與頻率', '確認監測評估小組成員（含職業衛生技師）'], sources: [SRC.envmon] },
-      { id: 'foreign', prio: '中', title: '外國人聘僱相關規定預告修正（共 5 案），意見期至 116/1/4', cat: '招募與特定人員進用', kind: 'rule', stage: '草案預告（115/12/22）', due: '1/4 前提出意見', dueDate: '2027-01-04', bill: 'foreign', scope: '聘有移工或外國技術人力的單位',
+      { id: 'foreign', prio: '中', title: '外國人聘僱相關規定預告修正（共 5 案），意見期至 116/1/4', cat: '外國人與身心障礙者進用', kind: 'rule', stage: '草案預告（115/12/22）', due: '1/4 前提出意見', dueDate: '2027-01-04', bill: 'foreign', scope: '聘有移工或外國技術人力的單位',
         summary: '勞動部預告修正 5 項規定，刊登於全國法規資料庫 115/12/22 的清單，預告至 116/1/4：雇主聘僱外國人許可及管理辦法第 22、26、66 條；外國技術人力工作資格及許可管理辦法；外國人轉換雇主或工作程序準則；就業安定費數額表；外國人從事就業服務法第 46 條第 1 項第 8 至 10 款工作資格及審查標準。這裡只列出預告項目，草案內容與施行日請看官方公告。',
         todo: ['確認公司是否聘有移工或外國技術人力', '閱讀草案，評估對聘僱資格與就業安定費的影響', '需要時在 1/4 前向勞動部提出意見'], sources: [SRC.lawNews] },
       { id: 'payshow', prio: '中', title: '就服法修正草案：徵才須公開薪資範圍的門檻擬由 4 萬元調為 5 萬元', cat: '招募與特定人員進用', alsoCat: ['工資與薪酬'], kind: 'law', stage: '草案預告（115/12/29）', due: '1/28 前提出意見', dueDate: '2027-01-28', bill: 'payshow', scope: '月薪 4 萬元以上、未達 5 萬元的招募職缺',
@@ -785,7 +786,7 @@ class Component extends DCLogic {
       ['esisub', '就業保險投保薪資分級表（上限 50,600 元）', '社會保險', '全體員工', 'rule', 2, '115/12/30 勞動部令訂定發布（勞動保 1 字第 1150102990 號），116/1/1 施行', SRC.esiTable],
       ['hazard', '危險作業風險評估、預防措施及作業前通報', '職業安全衛生', '廠務、工程與承攬作業', 'rule', 2, '115/12/22 公告，116/1/1 施行；前 3 個月宣導輔導暫不處罰，未達 50 萬元的屋頂作業延長為至少 1 年', SRC.hazardEase],
       ['health', '勞工健康保護規則修正（特約須委託認可機構）', '職業安全衛生', '特約辦理勞工健康服務的廠區', 'rule', 2, '115/6/26 修正發布，第 5 條 116/7/1 施行', SRC.healthLaw],
-      ['foreign', '外國人聘僱相關規定修正（5 案）', '招募與特定人員進用', '聘有移工或外國技術人力的單位', 'rule', 0, '115/12/22 預告，意見期至 116/1/4', SRC.lawNews],
+      ['foreign', '外國人聘僱相關規定修正（5 案）', '外國人與身心障礙者進用', '聘有移工或外國技術人力的單位', 'rule', 0, '115/12/22 預告，意見期至 116/1/4', SRC.lawNews],
       ['payshow', '就業服務法第 5 條修正草案（薪資揭示門檻擬調為 5 萬元）', ['招募與特定人員進用', '工資與薪酬'], '月薪 4 萬元以上、未達 5 萬元的招募職缺', 'lawpre', 0, '115/12/29 勞動部預告，意見期至 116/1/28；施行日未定', SRC.payshow],
       ['minwage', '116 年最低工資調整（月 30,900 元、時 205 元）', '工資與薪酬', '最低工資與時薪人員', 'wage', 1, '115/9/24 審議會決議，行政院核定，116/1/1 施行', SRC.wage],
       ['li', '勞工保險、職災保險投保薪資分級表修正', ['社會保險', '退休與年金'], '全體員工', 'rule', 2, '115/11/17 勞動部令修正發布，116/1/1 施行', SRC.liTable],
@@ -823,7 +824,7 @@ class Component extends DCLogic {
         style: 'display: flex; gap: 10px; align-items: flex-start; min-height: 56px; padding: 10px 12px; border: 0; border-radius: 10px; font-family: inherit; text-align: left; cursor: pointer; ' + (on ? 'background: #0F172A; color: #fff' : 'background: transparent; color: #111827')
       };
     });
-    const catNames = ['工資與薪酬', '工時與假勤', '社會保險', '退休與年金', '稅務與扣繳', '福利與獎酬', '職業安全衛生', '招募與特定人員進用', '兵役與替代役', '職場平權與申訴'];
+    const catNames = ['工資與薪酬', '工時與假勤', '社會保險', '退休與年金', '稅務與扣繳', '福利與獎酬', '職業安全衛生', '招募與特定人員進用', '外國人與身心障礙者進用', '兵役與替代役', '職場平權與申訴'];
     const cat = this.state.cat;
     const catChips = (names, sel, list, pick) => ['全部'].concat(names).map((name) => {
       const on = sel === name;

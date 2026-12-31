@@ -103,7 +103,7 @@ function write(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k);r
 function sent(){try{return JSON.parse(read(KEY_S))||{}}catch(e){return {}}}
 function valid(u){try{var x=new URL(u);return x.protocol==='https:'&&/\.(logic\.azure\.com|powerplatform\.com)$/.test(x.hostname)}catch(e){return false}}
 // 計畫、窗口信箱與流程網址一樣，只存在使用者的瀏覽器
-var CATS=['工資與薪酬','工時與假勤','社會保險','退休與年金','稅務與扣繳','福利與獎酬','職業安全衛生','招募與特定人員進用','兵役與替代役','職場平權與申訴'];
+var CATS=['工資與薪酬','工時與假勤','社會保險','退休與年金','稅務與扣繳','福利與獎酬','職業安全衛生','招募與特定人員進用','外國人與身心障礙者進用','兵役與替代役','職場平權與申訴'];
 function map(){var m;try{m=JSON.parse(read(KEY_M))}catch(e){}m=m||{};return {plans:Array.isArray(m.plans)?m.plans:[],cats:m.cats||{}}}
 function planId(v){v=v.trim();var m=v.match(/(?:\/plan\/|\/PlanViews\/|planId(?:=|%3D))([\w-]{28})(?![\w-])/i)||v.match(/^([\w-]{28})$/);return m?m[1]:''}
 function mails(v){var bad=[],out=[];v.split(/[;；,，、\n]+/).forEach(function(x){x=x.trim();if(!x)return;var m=x.match(/<([^<>]+)>/),a=(m?m[1]:x).trim();
