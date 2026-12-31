@@ -46,6 +46,7 @@
 - 危險作業風險評估及通報（勞動部 115/12/22）：https://www.mol.gov.tw/1607/1632/1633/102772/post ；設施規則第 21 條之 3：https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=N0060009
 - 特約勞工健康服務須委託認可機構（勞工健康保護規則第 5 條，116/7/1 施行）：https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=N0060022 ；勞動部 2027 年新制彙整：https://www.mol.gov.tw/1607/1632/1633/102791/post
 - 外國人聘僱相關規定 5 案預告（115/12/22 清單，至 116/1/4）：https://law.moj.gov.tw/News/NewsList.aspx
+- 就業保險投保薪資分級表（勞動部 115/12/30 令，116/1/1 施行）：https://www.bli.gov.tw/0110682.html
 - 危險作業通報輔導期（職安署 115/12/29）：https://www.osha.gov.tw/48110/48417/48419/221796/post
 - 就業服務法第 5 條修正草案預告，薪資揭示門檻（勞動部 115/12/29，意見期至 116/1/28）：https://www.mol.gov.tw/1607/1632/1633/102935/post ；現行條文：https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=N0090001
 - 115 年度各類所得憑單申報期間（臺北國稅局 115/12/18）：https://www.ntbt.gov.tw/singlehtml/41ae3594197f4f69b47753ce08188516?cntId=f7cd5d13f3ca453bb19e2b9e1218931b
