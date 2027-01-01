@@ -306,7 +306,7 @@ out=f'''<!DOCTYPE html>
 <body>
 <template id="tpl">{body}</template>
 <div id="app"></div>
-<p id="foot" style="margin:0;padding:12px 24px;font:12px 'Noto Sans TC',system-ui,sans-serif;color:#6B7280;background:#F4F5F7">資料整理自政府官方網站（勞動部、勞保局、職安署、衛福部、財政部、內政部役政司、全國法規資料庫、總統府公報），最後更新 2026/12/31。每則均附官方連結。</p>
+<p id="foot" style="margin:0;padding:12px 24px;font:12px 'Noto Sans TC',system-ui,sans-serif;color:#6B7280;background:#F4F5F7">資料整理自政府官方網站（勞動部、勞保局、職安署、衛福部、財政部、內政部役政司、全國法規資料庫、總統府公報），最後更新 2027/1/1。每則均附官方連結。</p>
 <script>{task}</script>
 <script>{feedback}</script>
 <script>{runtime}</script>
